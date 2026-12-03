@@ -13,20 +13,19 @@ jobs:
         with:
           java-version: '17'
           distribution: 'temurin'
-      - name: Build APK
+      - name: Explore project
         run: |
-          ls -la
           ZIP=$(ls *.zip | head -n 1)
-          echo "ZIP found: $ZIP"
           unzip -q "$ZIP" -d app_src
-          ls -la app_src
-          cd app_src
-          find . -maxdepth 2 -name "gradlew" -exec chmod +x {} \;
-          GRADLEW=$(find . -maxdepth 3 -name "gradlew" | head -n 1)
-          echo "Gradlew: $GRADLEW"
-          DIR=$(dirname "$GRADLEW")
-          cd "$DIR"
-          ./gradlew assembleDebug
+          echo "=== ALL FILES ==="
+          find app_src -type f | head -n 200
+          echo "=== GRADLE FILES ==="
+          find app_src -name "*.gradle*" -o -name "gradlew*" -o -name "settings*"
+      - name: Build APK
+        uses: gradle/gradle-build-action@v3
+        with:
+          arguments: assembleDebug
+          build-root-directory: app_src/JN_BOUTIQUE_ANDROID
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
