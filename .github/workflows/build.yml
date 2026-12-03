@@ -15,12 +15,20 @@ jobs:
           distribution: 'temurin'
       - name: Build APK
         run: |
-          unzip -q "JN_BOUTIQUE_ANDROID_STUDIO.zip" -d app_src
+          ls -la
+          ZIP=$(ls *.zip | head -n 1)
+          echo "ZIP found: $ZIP"
+          unzip -q "$ZIP" -d app_src
+          ls -la app_src
           cd app_src
-          chmod +x gradlew
+          find . -maxdepth 2 -name "gradlew" -exec chmod +x {} \;
+          GRADLEW=$(find . -maxdepth 3 -name "gradlew" | head -n 1)
+          echo "Gradlew: $GRADLEW"
+          DIR=$(dirname "$GRADLEW")
+          cd "$DIR"
           ./gradlew assembleDebug
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: JN-Boutique-APK
-          path: app_src/app/build/outputs/apk/debug/app-debug.apk
+          path: "**/app/build/outputs/apk/debug/app-debug.apk"
