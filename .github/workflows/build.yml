@@ -13,13 +13,13 @@ jobs:
         with:
           java-version: '17'
           distribution: 'temurin'
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
       - name: Explore project
         run: |
           ZIP=$(ls *.zip | head -n 1)
           unzip -q "$ZIP" -d app_src
           find app_src -type f | head -n 200
+          echo "ANDROID_HOME=$ANDROID_HOME"
+          ls $ANDROID_HOME || ls ~/Android || echo "no sdk folder listed"
       - name: Build APK
         uses: gradle/gradle-build-action@v3
         with:
