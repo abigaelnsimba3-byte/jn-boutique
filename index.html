@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#111827">
+<title>JN BOUTIQUE</title>
+<style>
+:root{--dark:#111827;--green:#168544;--red:#dc2626;--orange:#ea580c;--bg:#fff7ed;--muted:#6b7280}
+*{box-sizing:border-box;font-family:Arial,sans-serif}
+body{margin:0;background:var(--bg);padding:12px 12px 92px;color:#111827}
+.top{background:var(--dark);color:#fff;border-radius:16px;padding:16px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.top b{font-size:21px;color:#fbbf24}.top small{color:#d1d5db}
+.badge{background:#166534;color:#fff;padding:7px 10px;border-radius:20px;font-size:12px;font-weight:bold;white-space:nowrap}
+.card{background:#fff;border-radius:16px;padding:16px;margin-top:12px;box-shadow:0 2px 10px #0000000d}
+h3{margin:0 0 12px;font-size:17px}
+.big{font-size:27px;font-weight:900}
+.green{color:var(--green)}.red{color:var(--red)}.muted{color:var(--muted)}
+.row{display:flex;gap:10px}.mini{flex:1;min-width:0;background:#f3f4f6;border-radius:12px;padding:12px;text-align:center}
+.mini b{font-size:18px;display:block;margin-top:5px;overflow-wrap:anywhere}
+button{border:0;border-radius:13px;padding:14px;font-size:16px;font-weight:800;cursor:pointer;width:100%;margin:4px 0}
+.btn-green{background:var(--green);color:#fff}.btn-red{background:var(--red);color:#fff}.btn-dark{background:var(--dark);color:#fff}.btn-orange{background:var(--orange);color:#fff}.btn-light{background:#e5e7eb;color:#111827}
+input,select{width:100%;padding:13px;border:2px solid #e5e7eb;border-radius:11px;font-size:16px;margin:6px 0 12px;background:white}
+label{font-weight:bold;font-size:14px;display:block}
+.nav{position:fixed;left:0;right:0;bottom:0;background:#fff;display:flex;padding:7px 4px;border-top:1px solid #e5e7eb;z-index:5}
+.nav button{background:none;font-size:12px;padding:7px 2px;margin:0;flex:1;color:#4b5563}
+.nav button.active{color:var(--green);font-weight:900}
+.hidden{display:none!important}
+.dette,.sale{background:#fff;border:1px solid #e5e7eb;border-radius:13px;padding:12px;margin:9px 0}
+.dette{background:#fef2f2;border-color:#fecaca}
+.actions{display:flex;gap:7px;margin-top:9px}.actions button{font-size:13px;padding:10px;margin:0}
+.notice{background:#fffbeb;border:1px solid #fde68a;border-radius:12px;padding:11px;font-size:13px;margin-top:10px}
+.empty{text-align:center;color:var(--muted);padding:18px 6px}
+hr{border:0;border-top:1px solid #eee;margin:12px 0}
+@media(min-width:650px){body{max-width:600px;margin:auto}.nav{left:50%;transform:translateX(-50%);max-width:600px}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div><b id="shopTitle">JN BOUTIQUE</b><br><small id="shopSubtitle">Gestion ya boutique</small></div>
+  <div class="badge">MALAMU ✅</div>
+</header>
+<section id="page-accueil">
+  <div class="card">
+    <h3>LELO - Ventes ya lelo</h3>
+    <div class="big" id="totalJour">0 Fc</div>
+    <div class="row" style="margin-top:12px">
+      <div class="mini"><small>NA ZUI LEO</small><b class="green" id="encaisseJour">0 Fc</b></div>
+      <div class="mini"><small>NIONGO NIONSO</small><b class="red" id="totalNiongo">0 Fc</b></div>
+    </div>
+  </div>
+  <div class="card">
+    <h3>⚡ TEKISA MBANGU</h3>
+    <button class="btn-green" onclick="show('vente')">+ TEKISA - Nouvelle vente</button>
+  </div>
+  <div class="card">
+    <h3>🔴 NIONGO - Ba clients bazali na dette</h3>
+    <div id="listeNiongoAccueil"></div>
+    <button class="btn-red" onclick="show('niongo')">TALA NIONGO NIONSO →</button>
+  </div>
+</section>
+<section id="page-vente" class="hidden">
+  <div class="card">
+    <h3 id="titreFormVente">🛒 TEKISA - Nouvelle vente</h3>
+    <label>Kombo ya client - Nom du client</label>
+    <input id="client" maxlength="70" placeholder="Ex: Papa Jean">
+    <label>Eloko nini ? - Produit</label>
+    <input id="produit" maxlength="100" placeholder="Ex: Riz 25kg">
+    <label>Prix mobimba - Total (FC)</label>
+    <input id="total" type="number" min="1" step="1" inputmode="numeric" placeholder="Ex: 50000">
+    <label>Mbongo a futi - Déjà payé (FC)</label>
+    <input id="paye" type="number" min="0" step="1" inputmode="numeric" placeholder="Ex: 30000">
+    <div class="notice">A TIKALI - Reste à payer : <b class="red" id="reste">0 Fc</b></div>
+    <button class="btn-green" id="saveSaleBtn" onclick="enregistrer()">✅ ENREGISTRER VENTE</button>
+    <button class="btn-light" onclick="annulerForm()">↩ ZONGA</button>
+  </div>
+</section>
+<section id="page-niongo" class="hidden">
+  <div class="card"><h3>🔴 NIONGO NIONSO</h3><div id="listeNiongo"></div></div>
+</section>
+<section id="page-histo" class="hidden">
+  <div class="card">
+    <h3>📊 HISTORIQUE YA VENTES</h3>
+    <p class="muted">Tala mbongo otɛkaki mokolo, sanza to mobu.</p>
+    <label>Choisir la période</label>
+    <select id="periodeHisto" onchange="afficherHistorique()">
+      <option value="jour">Mokolo - Jour</option>
+      <option value="mois">Sanza - Mois</option>
+      <option value="annee">Mobu - Année</option>
+    </select>
+    <label id="labelDateHisto">Choisir le jour</label>
+    <input id="dateHisto" type="date" onchange="afficherHistorique()">
+    <div id="resumeHisto"></div>
+    <div id="listeHisto"></div>
+    <div id="detailHisto" class="hidden"></div>
+  </div>
+</section>
+<section id="page-param" class="hidden">
+  <div class="card">
+    <h3>⚙️ PARAMÈTRE - Boutique</h3>
+    <label>Kombo ya boutique</label>
+    <input id="nomBoutique" maxlength="45" placeholder="JN BOUTIQUE">
+    <button class="btn-green" onclick="sauverNomBoutique()">ENREGISTRER</button>
+    <hr>
+    <h3>💾 SAUVEGARDE YA DONNÉES</h3>
+    <p class="muted">Télécharge tes ventes pour garder une copie. Pour récupérer une copie, choisis ton fichier de sauvegarde.</p>
+    <button class="btn-orange" onclick="exporter()">📤 SAUVEGARDER - Télécharger</button>
+    <label>Récupérer une sauvegarde JSON</label>
+    <input type="file" id="fichierImport" accept=".json,application/json">
+    <button class="btn-dark" onclick="importer()">📥 RÉCUPÉRER MES DONNÉES</button>
+    <div class="notice">Conseil: garde le fichier de sauvegarde dans ton téléphone ou envoie-le-toi sur WhatsApp. Les données sont enregistrées sur cet appareil.</div>
+  </div>
+  <div class="card">
+    <h3>🔑 ABONNEMENT JN BOUTIQUE</h3>
+    <p id="etatAbonnement" class="notice">Essai gratuit : 3 jours. Après, abonnement : 20 000 FC / mois.</p>
+    <p class="muted">Le paiement et l'activation doivent être confirmés par le service JN BOUTIQUE.</p>
+  </div>
+</section>
+<div id="ecranBlocage" class="hidden" style="position:fixed;inset:0;background:#fff7ed;z-index:20;padding:22px;overflow:auto">
+  <div class="card" style="max-width:480px;margin:35px auto">
+    <h3>🔒 ABONNEMENT TERMINÉ</h3>
+    <p>Les 3 jours d'essai sont terminés. Payer 20 000 FC pour continuer à utiliser JN BOUTIQUE.</p>
+    <p class="muted">Contacte le vendeur de l'application pour recevoir ton code d'activation.</p>
+    <label>Code d'activation</label>
+    <input id="codeActivation" placeholder="Tia code awa">
+    <button class="btn-green" onclick="activerAbonnement()">ACTIVER MON APPLICATION</button>
+    <small class="muted">WhatsApp patron : +243 81X XXX XXXX</small>
+  </div>
+</div>
+<nav class="nav">
+  <button class="active" id="nav-accueil" onclick="show('accueil')">🏠<br>NDAKU</button>
+  <button id="nav-vente" onclick="show('vente')">🛒<br>TEKISA</button>
+  <button id="nav-niongo" onclick="show('niongo')">🔴<br>NIONGO</button>
+  <button id="nav-histo" onclick="show('histo')">📋<br>HISTO</button>
+  <button id="nav-param" onclick="show('param')">⚙️<br>PLUS</button>
+</nav>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script>
+const SUPABASE_URL = "https://gzksobavjdpdtnuxweaj.supabase.co";
+const SUPABASE_KEY = "sb_publishable_FdpkdOnWrSW30KFLpQYNuA_gY0Dj_wH";
+const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+// CHAQUE CLIENT A SON PROPRE ID - POUR VENDRE A PLUSIEURS BOUTIQUES
+let DEVICE_ID = localStorage.getItem('jn_device_id');
+if(!DEVICE_ID){ DEVICE_ID = 'JN-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2,8).toUpperCase(); localStorage.setItem('jn_device_id', DEVICE_ID); }
+async function saveToCloud(){
+  try{
+    const data = localStorage.getItem(STORAGE_KEY);
+    await supabaseClient.from('app_data').upsert({ id: DEVICE_ID, data: { ventes: data, boutique: localStorage.getItem('jn_boutique_nom')||'JN BOUTIQUE' } });
+  }catch(e){ console.log(e); }
+}
+async function loadFromCloud(){
+  try{
+    const { data } = await supabaseClient.from('app_data').select('data').eq('id', DEVICE_ID).single();
+    if(data && data.data && data.data.ventes){
+      localStorage.setItem(STORAGE_KEY, data.data.ventes);
+      return true;
+    }
+  }catch(e){ console.log(e); }
+  return false;
+}
+const STORAGE_KEY='jn_boutique_ventes_v2';
+const OLD_KEY='jn_ventes';
+const TRIAL_KEY='jn_boutique_trial_start';
+const SUB_KEY='jn_boutique_subscription_until';
+let ventes=[];
+let editId=null;
+function charger(){
+  try{
+    const saved=localStorage.getItem(STORAGE_KEY);
+    const old=localStorage.getItem(OLD_KEY);
+    ventes=JSON.parse(saved || old || '[]');
+    if(!Array.isArray(ventes)) ventes=[];
+    ventes=ventes.map((v,i)=>({
+      id:v.id || ('V'+Date.now()+i),
+      client:String(v.client||'Client'),
+      produit:String(v.produit||'Produit'),
+      total:Math.max(0,Number(v.total)||0),
+      paye:Math.max(0,Number(v.paye)||0),
+      reste:Math.max(0,(Number(v.total)||0)-(Number(v.paye)||0)),
+      date:v.date || new Date().toLocaleString('fr-FR'),
+      jour:v.jour || dateKeyFrom(v.date),
+      paiements:(Array.isArray(v.paiements)&&v.paiements.length)?v.paiements:(Number(v.paye)>0?[{montant:Number(v.paye),date:v.date,jour:v.jour||dateKeyFrom(v.date),note:'Paiement initial'}]:[])
+    }));
+    sauvegarderSilencieux();
+  }catch(e){ventes=[];alert('Problème de lecture des données. Fais une sauvegarde si tu en as une.');}
+}
+function dateKeyFrom(value){
+  if(!value)return todayKey();
+  const d=new Date(value);
+  return isNaN(d)?todayKey():`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+function todayKey(){const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;}
+function money(n){return (Number(n)||0).toLocaleString('fr-FR')+' Fc';}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function sauvegarderSilencieux(){localStorage.setItem(STORAGE_KEY,JSON.stringify(ventes)); saveToCloud();}
+function sauvegarder(){try{sauvegarderSilencieux();}catch(e){alert('Mémoire pleine. Télécharge une sauvegarde et libère de la place.');}}
+function show(page){
+  ['accueil','vente','niongo','histo','param'].forEach(p=>{
+    document.getElementById('page-'+p).classList.toggle('hidden',p!==page);
+    document.getElementById('nav-'+p).classList.toggle('active',p===page);
+  });
+  maj();
+}
+function maj(){
+  const today=ventes.filter(v=>v.jour===todayKey());
+  const total=today.reduce((s,v)=>s+v.total,0);
+  const encaisse=today.reduce((s,v)=>s+v.paye,0);
+  const niongo=ventes.reduce((s,v)=>s+v.reste,0);
+  document.getElementById('totalJour').textContent=money(total);
+  document.getElementById('encaisseJour').textContent=money(encaisse);
+  document.getElementById('totalNiongo').textContent=money(niongo);
+  const html=listeDettes();
+  document.getElementById('listeNiongo').innerHTML=html;
+  document.getElementById('listeNiongoAccueil').innerHTML=html || '<div class="empty">Aucun niongo. Malamu ! 🎉</div>';
+  afficherHistorique();
+}
+function listeDettes(){
+  return ventes.map((v)=>({v})).filter(x=>x.v.reste>0).map(({v})=>`
+    <div class="dette">
+      <b>${esc(v.client)}</b><br><small>${esc(v.produit)} · ${esc(v.date)}</small><br>
+      <b class="red">${money(v.reste)}</b>
+      <div class="actions">
+        <button class="btn-green" onclick="ajouterPaiement('${v.id}')">A FUTI - Paiement</button>
+        <button class="btn-light" onclick="voirPaiements('${v.id}')">Détails</button>
+      </div>
+    </div>`).join('');
+}
+function keyDate(date){
+  if(date instanceof Date && !isNaN(date)) return `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}-${String(date.getDate()).padStart(2,'0')}`;
+  return todayKey();
+}
+function dateLisible(key){
+  const p=key.split('-');return p.length===3?`${p[2]}/${p[1]}/${p[0]}`:key;
+}
+function clePaiement(p,v){
+  return p.jour || (p.date ? dateKeyFrom(p.date) : v.jour);
+}
+function paiementsDuJour(v,jour){
+  return (v.paiements||[]).filter(p=>clePaiement(p,v)===jour).reduce((s,p)=>s+(Number(p.montant)||0),0);
+}
+function afficherHistorique(){
+  const zone=document.getElementById('listeHisto');if(!zone)return;
+  const periode=document.getElementById('periodeHisto')?.value||'jour';
+  const dateInput=document.getElementById('dateHisto');
+  if(dateInput && !dateInput.value) dateInput.value=todayKey();
+  const choisi=dateInput?.value||todayKey();
+  const label=document.getElementById('labelDateHisto');
+  if(label)label.textContent=periode==='jour'?'Choisir le jour':periode==='mois'?'Choisir un mois':'Choisir une année';
+  if(dateInput){dateInput.type=periode==='jour'?'date':periode==='mois'?'month':'number';dateInput.min=periode==='annee'?'2000': '';dateInput.max=periode==='annee'?'2100':'';if(periode==='mois' && /^\d{4}-\d{2}-\d{2}$/.test(dateInput.value))dateInput.value=dateInput.value.slice(0,7);if(periode==='annee' && /^\d{4}-\d{2}-\d{2}$/.test(dateInput.value))dateInput.value=dateInput.value.slice(0,4);}
+  const prefix=periode==='jour'?choisi:periode==='mois'?choisi.slice(0,7):choisi.slice(0,4);
+  const groupes={};
+  ventes.forEach(v=>{const k=periode==='jour'?v.jour:(periode==='mois'?String(v.jour||'').slice(0,7):String(v.jour||'').slice(0,4));if(k && k.startsWith(prefix)) (groupes[k]||(groupes[k]=[])).push(v);});
+  const keys=Object.keys(groupes).sort().reverse();
+  const resume=document.getElementById('resumeHisto');
+  const toutes=ventes.filter(v=>String(v.jour||'').startsWith(prefix));
+  const total=toutes.reduce((a,v)=>a+v.total,0);
+  const reste=toutes.reduce((a,v)=>a+v.reste,0);
+  if(resume)resume.innerHTML=`<div class="row"><div class="mini"><small>VENTES</small><b>${money(total)}</b></div><div class="mini"><small>MBONGO ENCAISSÉ</small><b class="green">${money(encaissePeriode(prefix,periode))}</b></div></div><div class="notice">Niongo ya kotikala: <b class="red">${money(reste)}</b></div>`;
+  document.getElementById('detailHisto').classList.add('hidden');
+  zone.innerHTML=keys.map(k=>{
+    const arr=groupes[k];const montant=arr.reduce((a,v)=>a+v.total,0);const cash=encaissePeriode(k,periode);
+    const titre=periode==='jour'?dateLisible(k):periode==='mois'?k:k;
+    return `<div class="sale"><b>${periode==='jour'?'Mokolo ':periode==='mois'?'Sanza ':'Mobu '}${titre}</b><br><b class="green">Ventes : ${money(montant)}</b><br><small>Encaissé : ${money(cash)} · ${arr.length} vente(s)</small><div class="actions"><button class="btn-green" onclick="voirDetailPeriode('${k}','${periode}')">VOIR DÉTAILS</button></div></div>`;
+  }).join('')||'<div class="empty">Vente moko te na période oyo.</div>';
+}
+function clePaiementPourPeriode(v,prefix,periode){return (v.paiements||[]).find(p=>clePaiement(p,v).startsWith(prefix))?clePaiement((v.paiements||[]).find(p=>clePaiement(p,v).startsWith(prefix)),v):v.jour;}
+function encaissePeriode(prefix,periode){
+  return ventes.reduce((sum,v)=>sum+(v.paiements||[]).filter(p=>{const k=clePaiement(p,v);return periode==='jour'?k===prefix:k.startsWith(prefix);}).reduce((a,p)=>a+(Number(p.montant)||0),0),0);
+}
+function voirDetailPeriode(k,periode){
+  const el=document.getElementById('detailHisto');const arr=ventes.filter(v=>periode==='jour'?v.jour===k:String(v.jour||'').startsWith(k));
+  const ventesHtml=arr.map(v=>`<div class="sale"><b>${esc(v.client)} — ${esc(v.produit)}</b><br>Prix : ${money(v.total)}<br>Payé à la vente : ${money((v.paiements||[]).filter(p=>(p.note||'')==='Paiement initial').reduce((a,p)=>a+(Number(p.montant)||0),0))}<br>Dette restante : <b class="red">${money(v.reste)}</b><small class="muted"><br>${esc(v.date)}</small></div>`).join('');
+  const paiements=[];arr.forEach(v=>(v.paiements||[]).forEach(p=>{if((periode==='jour'?clePaiement(p,v)===k:clePaiement(p,v).startsWith(k)) && (p.note||'')!=='Paiement initial')paiements.push(`<div class="sale">Paiement dette — ${esc(v.client)}<br><b class="green">${money(p.montant)}</b><br><small>${esc(p.date||'')}</small></div>`);}));
+  el.innerHTML=`<h3>📌 DÉTAILS ${periode==='jour'?'DU '+dateLisible(k):' — '+k}</h3><p><b>Total ventes : ${money(arr.reduce((a,v)=>a+v.total,0))}</b><br>Argent encaissé : <b class="green">${money(encaissePeriode(k,periode))}</b></p><h3>Ventes</h3>${ventesHtml||'<p>Aucune vente.</p>'}<h3>Paiements des dettes reçus</h3>${paiements.join('')||'<p>Aucun paiement de dette.</p>'}<button class="btn-light" onclick="document.getElementById('detailHisto').classList.add('hidden')">FERMER DÉTAILS</button>`;
+  el.classList.remove('hidden');el.scrollIntoView({behavior:'smooth',block:'start'});
+}
+function calc(){
+  const t=Number(document.getElementById('total').value)||0;
+  const p=Number(document.getElementById('paye').value)||0;
+  document.getElementById('reste').textContent=money(Math.max(0,t-p));
+}
+document.getElementById('total').addEventListener('input',calc);
+document.getElementById('paye').addEventListener('input',calc);
+function enregistrer(){
+  const client=document.getElementById('client').value.trim()||'Client';
+  const produit=document.getElementById('produit').value.trim()||'Produit';
+  const total=Number(document.getElementById('total').value);
+  const paye=Number(document.getElementById('paye').value||0);
+  if(!Number.isFinite(total)||total<=0){alert('Tia prix ya malamu ! Entre un montant valide.');return;}
+  if(!Number.isFinite(paye)||paye<0){alert('Montant payé ezali malamu te. Vérifie.');return;}
+  if(paye>total){alert('Mbongo payé eleki prix total. Vérifie le montant.');return;}
+  if(editId){
+    const v=ventes.find(x=>x.id===editId);
+    if(!v)return;
+    if(v.paiements.length && total< v.paye){alert('Impossible de mettre un total inférieur aux paiements déjà reçus.');return;}
+    v.client=client;v.produit=produit;v.total=total;v.paye=paye;v.reste=total-paye;
+    editId=null;
+  }else{
+    ventes.push({id:'V'+Date.now()+Math.random().toString(16).slice(2,6),client,produit,total,paye,reste:total-paye,date:new Date().toLocaleString('fr-FR'),jour:todayKey(),paiements:paye>0?[{montant:paye,date:new Date().toLocaleString('fr-FR'),jour:todayKey(),note:'Paiement initial'}]:[]});
+  }
+  sauvegarder();viderForm();alert('Vente ebombami ! Vente enregistrée. Malamu !');show('accueil');
+}
+function viderForm(){
+  ['client','produit','total','paye'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('reste').textContent=money(0);
+  document.getElementById('titreFormVente').textContent='🛒 TEKISA - Nouvelle vente';
+  document.getElementById('saveSaleBtn').textContent='✅ ENREGISTRER VENTE';
+  editId=null;
+}
+function annulerForm(){viderForm();show('accueil');}
+function modifierVente(id){
+  const v=ventes.find(x=>x.id===id);if(!v)return;
+  editId=id;
+  document.getElementById('client').value=v.client;
+  document.getElementById('produit').value=v.produit;
+  document.getElementById('total').value=v.total;
+  document.getElementById('paye').value=v.paye;
+  document.getElementById('titreFormVente').textContent='✏️ MODIFIER VENTE';
+  document.getElementById('saveSaleBtn').textContent='💾 ENREGISTRER MODIFICATION';
+  calc();show('vente');
+}
+function supprimerVente(id){
+  const v=ventes.find(x=>x.id===id);if(!v)return;
+  if(!confirm('Annuler la vente de '+v.client+' ? Cette action va retirer la vente et sa dette.'))return;
+  ventes=ventes.filter(x=>x.id!==id);sauvegarder();maj();
+}
+function ajouterPaiement(id){
+  const v=ventes.find(x=>x.id===id);if(!v||v.reste<=0)return;
+  const saisie=prompt('Mbongo nini a futi lelo ? Entre le montant en FC.',String(v.reste));
+  if(saisie===null)return;
+  const montant=Number(saisie);
+  if(!Number.isFinite(montant)||montant<=0||montant>v.reste){alert('Montant incorrect. Tia montant entre 1 et '+v.reste+'.');return;}
+  v.paye+=montant;v.reste=v.total-v.paye;
+  v.paiements.push({montant,date:new Date().toLocaleString('fr-FR'),jour:todayKey(),note:'Paiement dette'});
+  sauvegarder();maj();
+  alert(v.reste===0?'Niongo esili ! Dette payée entièrement. Merci !':'Paiement enregistré. A tikali '+money(v.reste)+'.');
+}
+function voirPaiements(id){
+  const v=ventes.find(x=>x.id===id);if(!v)return;
+  const details=(v.paiements||[]).map(p=>'- '+p.date+' : '+money(p.montant)).join('\n');
+  alert('PAIEMENTS - '+v.client+'\n\n'+(details||'Aucun détail de paiement enregistré.')+'\n\nTotal payé : '+money(v.paye)+'\nReste : '+money(v.reste));
+}
+function exporter(){
+  const data={application:'JN BOUTIQUE',version:2,exporteLe:new Date().toISOString(),ventes};
+  const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+  const url=URL.createObjectURL(blob);const a=document.createElement('a');
+  a.href=url;a.download='JN_BOUTIQUE_sauvegarde_'+todayKey()+'.json';a.click();URL.revokeObjectURL(url);
+}
+function importer(){
+  const file=document.getElementById('fichierImport').files[0];
+  if(!file){alert('Pona fichier ya sauvegarde liboso. Choisis un fichier.');return;}
+  const reader=new FileReader();
+  reader.onload=()=>{
+    try{
+      const parsed=JSON.parse(reader.result);
+      const arr=Array.isArray(parsed)?parsed:parsed.ventes;
+      if(!Array.isArray(arr))throw new Error('Format incorrect');
+      if(!confirm('Remplacer les ventes actuelles par '+arr.length+' ventes de cette sauvegarde ? Télécharge d’abord une copie de tes données actuelles.'))return;
+      ventes=arr.map((v,i)=>({...v,id:v.id||('I'+Date.now()+i),total:Number(v.total)||0,paye:Number(v.paye)||0,reste:Math.max(0,(Number(v.total)||0)-(Number(v.paye)||0)),jour:v.jour||dateKeyFrom(v.date),paiements:(Array.isArray(v.paiements)&&v.paiements.length)?v.paiements:(Number(v.paye)>0?[{montant:Number(v.paye),date:v.date,jour:v.jour||dateKeyFrom(v.date),note:'Paiement initial'}]:[])}));
+      sauvegarder();maj();alert('Sauvegarde récupérée. Malamu !');show('accueil');
+    }catch(e){alert('Fichier non valide. Choisis une sauvegarde JN BOUTIQUE.');}
+  };
+  reader.readAsText(file);
+}
+function sauverNomBoutique(){
+  const nom=document.getElementById('nomBoutique').value.trim();
+  if(!nom){alert('Tia kombo ya boutique.');return;}
+  localStorage.setItem('jn_boutique_nom',nom);
+  appliquerNom();alert('Kombo ebombami ! Nom enregistré.');
+}
+function appliquerNom(){
+  const nom=localStorage.getItem('jn_boutique_nom')||'JN BOUTIQUE';
+  document.getElementById('shopTitle').textContent=nom;
+  document.getElementById('nomBoutique').value=nom;
+}
+function verifierAbonnement(){
+  let debut=Number(localStorage.getItem(TRIAL_KEY));
+  if(!debut){debut=Date.now();localStorage.setItem(TRIAL_KEY,String(debut));}
+  const fin=Number(localStorage.getItem(SUB_KEY)||0);
+  const maintenant=Date.now();
+  const essaiFin=debut+3*24*60*60*1000;
+  const actif=fin>maintenant || maintenant<essaiFin;
+  const jours=Math.max(0,Math.ceil((essaiFin-maintenant)/(24*60*60*1000)));
+  const etat=document.getElementById('etatAbonnement');
+  if(etat)etat.textContent=fin>maintenant?'Abonnement actif jusqu’au '+new Date(fin).toLocaleDateString('fr-FR'):(actif?'Essai gratuit : '+jours+' jour(s) restant(s). Après : 20 000 FC / mois.':'Essai terminé. Abonnement : 20 000 FC / mois.');
+  document.getElementById('ecranBlocage').classList.toggle('hidden',actif);
+  document.querySelectorAll('body > section, body > nav').forEach(x=>x.classList.toggle('hidden',!actif));
+}
+function activerAbonnement(){
+  let key = document.getElementById('codeActivation').value.trim().toUpperCase();
+  let parts = key.split('-');
+  if(parts.length !== 3 || parts[0] !== 'JN'){ alert('Clé ya lokuta, vérifie bien.'); return; }
+  let dateStr = parts[1];
+  let code = parts[2];
+  let attendu = String((parseInt(dateStr) * 3 + 1111) % 10000).padStart(4,'0');
+  if(code !== attendu){ alert('Clé ya lokuta.'); return; }
+  let an = dateStr.substring(0,4), mo = dateStr.substring(4,6), jo = dateStr.substring(6,8);
+  let expDate = new Date(an, mo-1, jo);
+  if(expDate < new Date()){ alert('Cette clé est déjà expirée.'); return; }
+  localStorage.setItem(SUB_KEY, String(expDate.getTime()));
+  alert("Bravo ! Activé jusqu'au " + jo + "/" + mo + "/" + an);
+  verifierAbonnement();
+}
+(async ()=>{
+  await loadFromCloud();
+  charger();appliquerNom();maj();verifierAbonnement();
+})();
+</script>
+</body>
+</html>
