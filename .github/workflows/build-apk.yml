@@ -23,11 +23,60 @@ jobs:
         with:
           gradle-version: '8.7'
 
+      - name: Créer le projet Android
+        run: |
+          mkdir -p /tmp/android-app/app/src/main/assets
+          mkdir -p /tmp/android-app/app/src/main/java/com/jnboutique/app
+          cp index.html /tmp/android-app/app/src/main/assets/index.html
+          echo "include ':app'" > /tmp/android-app/settings.gradle
+          cat > /tmp/android-app/build.gradle <<'EOF'
+          buildscript {
+              repositories { google(); mavenCentral() }
+              dependencies { classpath 'com.android.application:8.2.2' }
+          }
+          allprojects { repositories { google(); mavenCentral() } }
+          EOF
+          cat > /tmp/android-app/app/build.gradle <<'EOF'
+          apply plugin: 'com.android.application'
+          android {
+              namespace 'com.jnboutique.app'
+              compileSdk 34
+              defaultConfig {
+                  applicationId 'com.jnboutique.app'
+                  minSdk 24
+                  targetSdk 34
+                  versionCode 1
+                  versionName '1.0'
+              }
+              compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+          }
+          EOF
+          mkdir -p /tmp/android-app/app/src/main
+          cat > /tmp/android-app/app/src/main/AndroidManifest.xml <<'EOF'
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+              <uses-permission android:name="android.permission.INTERNET" />
+              <application android:label="JN BOUTIQUE" android:theme="@android:style/Theme.NoTitleBar.Fullscreen">
+                  <activity android:name=".MainActivity" android:exported="true">
+                      <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+                  </activity>
+              </application>
+          </manifest>
+          EOF
+          cat > /tmp/android-app/app/src/main/java/com/jnboutique/app/MainActivity.java <<'EOF'
+          package com.jnboutique.app;
+          import android.app.Activity; import android.os.Bundle; import android.webkit.WebView; import android.webkit.WebSettings;
+          public class MainActivity extends Activity {
+              protected void onCreate(Bundle b) { super.onCreate(b); WebView w = new WebView(this); setContentView(w); WebSettings s = w.getSettings(); s.setJavaScriptEnabled(true); s.setDomStorageEnabled(true); w.loadUrl("file:///android_asset/index.html"); }
+          }
+          EOF
+
       - name: Fabriquer l'APK
-        run: gradle assembleDebug --no-daemon --stacktrace
+        run: |
+          cd /tmp/android-app
+          gradle assembleDebug --no-daemon --stacktrace
 
       - name: Envoyer l'APK
         uses: actions/upload-artifact@v4
         with:
           name: JN-BOUTIQUE-APK
-          path: app/build/outputs/apk/debug/app-debug.apk
+          path: /tmp/android-app/app/build/outputs/apk/debug/app-debug.apk
