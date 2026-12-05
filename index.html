@@ -143,7 +143,7 @@ if(!DEVICE_ID){ DEVICE_ID = 'JN-' + Date.now().toString(36) + '-' + Math.random(
 async function saveToCloud(){
   try{
     const data = localStorage.getItem(STORAGE_KEY);
-    await supabaseClient.from('app_data').upsert({ id: DEVICE_ID, data: { ventes: data, boutique: localStorage.getItem('jn_boutique_nom')||'JN BOUTIQUE' } });
+    await supabaseClient.from('app_data').upsert({ id: DEVICE_ID, data: { ventes: data, boutique: localStorage.getItem('jn_boutique_nom')||'JN BOUTIQUE', trial_start: localStorage.getItem(TRIAL_KEY)||String(Date.now()) } });
   }catch(e){ console.log(e); }
 }
 async function loadFromCloud(){
@@ -370,8 +370,27 @@ function appliquerNom(){
   document.getElementById('shopTitle').textContent=nom;
   const inp=document.getElementById('nomBoutique'); if(inp) inp.value=nom;
 }
-function verifierAbonnement(){
+async function verifierAbonnement(){
+  try{
+    const { data: codeValide } = await supabaseClient.from('codes_activation').select('*').eq('device_id', DEVICE_ID).eq('utilise', true).maybeSingle();
+    if(codeValide && (!codeValide.expire_le || new Date(codeValide.expire_le) > new Date())){
+      document.getElementById('ecranBlocage').classList.add('hidden');
+      document.querySelectorAll('body > section, body > nav').forEach(x=>x.classList.remove('hidden'));
+      const etat0=document.getElementById('etatAbonnement');
+      if(etat0) etat0.textContent='Abonnement actif jusqu’au ' + (codeValide.expire_le ? new Date(codeValide.expire_le).toLocaleDateString('fr-FR') : 'illimité');
+      return;
+    }
+  }catch(e){ console.log(e); }
   let debut=Number(localStorage.getItem(TRIAL_KEY));
+  try{
+    const { data: cloud } = await supabaseClient.from('app_data').select('data').eq('id', DEVICE_ID).single();
+    if(cloud && cloud.data && cloud.data.trial_start){
+      debut = Number(cloud.data.trial_start);
+      localStorage.setItem(TRIAL_KEY, String(debut));
+    } else if(debut){
+      await supabaseClient.from('app_data').upsert({ id: DEVICE_ID, data: { ventes: localStorage.getItem(STORAGE_KEY)||'[]', boutique: localStorage.getItem('jn_boutique_nom')||'JN BOUTIQUE', trial_start: debut } });
+    }
+  }catch(e){ console.log(e); }
   if(!debut){debut=Date.now();localStorage.setItem(TRIAL_KEY,String(debut));}
   const fin=Number(localStorage.getItem(SUB_KEY)||0);
   const maintenant=Date.now();
@@ -390,14 +409,15 @@ async function activerAbonnement(){
   if(error || !data){ alert('Clé ya lokuta, vérifie bien.'); return; }
   if(data.utilise && data.device_id !== DEVICE_ID){ alert('Ce code est déjà utilisé par une autre boutique.'); return; }
   if(data.expire_le && new Date(data.expire_le) < new Date()){ alert('Cette clé est déjà expirée.'); return; }
-  await supabaseClient.from('codes_activation').update({ utilise: true, device_id: DEVICE_ID, boutique: localStorage.getItem('jn_boutique_nom')||'JN BOUTIQUE' }).eq('code', key);
-  localStorage.setItem(SUB_KEY, String(new Date(data.expire_le).getTime()));
-  alert("Bravo ! Activé jusqu'au " + data.expire_le);
+  let expireDate = data.expire_le ? new Date(data.expire_le) : new Date(Date.now() + 30*24*60*60*1000);
+  await supabaseClient.from('codes_activation').update({ utilise: true, device_id: DEVICE_ID, boutique: localStorage.getItem('jn_boutique_nom')||'JN BOUTIQUE', expire_le: expireDate.toISOString() }).eq('code', key);
+  localStorage.setItem(SUB_KEY, String(expireDate.getTime()));
+  alert("Bravo ! Activé jusqu'au " + expireDate.toLocaleDateString('fr-FR'));
   verifierAbonnement();
 }
 (async ()=>{
   await loadFromCloud();
-  charger();appliquerNom();maj();verifierAbonnement();
+  charger();appliquerNom();maj();await verifierAbonnement();
 })();
 </script>
 </body>
