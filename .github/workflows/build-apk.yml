@@ -18,6 +18,9 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
+      - name: Installer Android SDK
+        uses: android-actions/setup-android@v3
+
       - name: Installer Gradle 8.7
         uses: gradle/actions/setup-gradle@v3
         with:
@@ -32,7 +35,7 @@ jobs:
           cat > /tmp/android-app/build.gradle <<'EOF'
           buildscript {
               repositories { google(); mavenCentral() }
-              dependencies { classpath 'com.android.application:8.2.2' }
+              dependencies { classpath 'com.android.tools.build:gradle:8.2.2' }
           }
           allprojects { repositories { google(); mavenCentral() } }
           EOF
