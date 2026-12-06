@@ -138,12 +138,13 @@ hr{border:0;border-top:1px solid #eee;margin:12px 0}
 const SUPABASE_URL = "https://gzksobavjdpdtnuxweaj.supabase.co";
 const SUPABASE_KEY = "sb_publishable_FdpkdOnWrSW30KFLpQYNuA_gY0Dj_wH";
 const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+// CHAQUE CLIENT A SON PROPRE ID - POUR VENDRE A PLUSIEURS BOUTIQUES
 let DEVICE_ID = localStorage.getItem('jn_device_id');
 if(!DEVICE_ID){ DEVICE_ID = 'JN-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2,8).toUpperCase(); localStorage.setItem('jn_device_id', DEVICE_ID); }
 async function saveToCloud(){
   try{
     const data = localStorage.getItem(STORAGE_KEY);
-    await supabaseClient.from('app_data').upsert({ id: DEVICE_ID, data: { ventes: data, boutique: localStorage.getItem('jn_boutique_nom')||'JN BOUTIQUE', trial_start: localStorage.getItem(TRIAL_KEY)||String(Date.now()) } });
+    await supabaseClient.from('app_data').upsert({ id: DEVICE_ID, data: { ventes: data, boutique: localStorage.getItem('jn_boutique_nom')||'JN BOUTIQUE' } });
   }catch(e){ console.log(e); }
 }
 async function loadFromCloud(){
@@ -261,6 +262,7 @@ function afficherHistorique(){
     return `<div class="sale"><b>${periode==='jour'?'Mokolo ':periode==='mois'?'Sanza ':'Mobu '}${titre}</b><br><b class="green">Ventes : ${money(montant)}</b><br><small>Encaissé : ${money(cash)} · ${arr.length} vente(s)</small><div class="actions"><button class="btn-green" onclick="voirDetailPeriode('${k}','${periode}')">VOIR DÉTAILS</button></div></div>`;
   }).join('')||'<div class="empty">Vente moko te na période oyo.</div>';
 }
+function clePaiementPourPeriode(v,prefix,periode){return (v.paiements||[]).find(p=>clePaiement(p,v).startsWith(prefix))?clePaiement((v.paiements||[]).find(p=>clePaiement(p,v).startsWith(prefix)),v):v.jour;}
 function encaissePeriode(prefix,periode){
   return ventes.reduce((sum,v)=>sum+(v.paiements||[]).filter(p=>{const k=clePaiement(p,v);return periode==='jour'?k===prefix:k.startsWith(prefix);}).reduce((a,p)=>a+(Number(p.montant)||0),0),0);
 }
@@ -368,29 +370,10 @@ function sauverNomBoutique(){
 function appliquerNom(){
   const nom=localStorage.getItem('jn_boutique_nom')||'JN BOUTIQUE';
   document.getElementById('shopTitle').textContent=nom;
-  const inp=document.getElementById('nomBoutique'); if(inp) inp.value=nom;
+  document.getElementById('nomBoutique').value=nom;
 }
-async function verifierAbonnement(){
-  try{
-    const { data: codeValide } = await supabaseClient.from('codes_activation').select('*').eq('device_id', DEVICE_ID).eq('utilise', true).maybeSingle();
-    if(codeValide && (!codeValide.expire_le || new Date(codeValide.expire_le) > new Date())){
-      document.getElementById('ecranBlocage').classList.add('hidden');
-      document.querySelectorAll('body > section, body > nav').forEach(x=>x.classList.remove('hidden'));
-      const etat0=document.getElementById('etatAbonnement');
-      if(etat0) etat0.textContent='Abonnement actif jusqu’au ' + (codeValide.expire_le ? new Date(codeValide.expire_le).toLocaleDateString('fr-FR') : 'illimité');
-      return;
-    }
-  }catch(e){ console.log(e); }
+function verifierAbonnement(){
   let debut=Number(localStorage.getItem(TRIAL_KEY));
-  try{
-    const { data: cloud } = await supabaseClient.from('app_data').select('data').eq('id', DEVICE_ID).single();
-    if(cloud && cloud.data && cloud.data.trial_start){
-      debut = Number(cloud.data.trial_start);
-      localStorage.setItem(TRIAL_KEY, String(debut));
-    } else if(debut){
-      await supabaseClient.from('app_data').upsert({ id: DEVICE_ID, data: { ventes: localStorage.getItem(STORAGE_KEY)||'[]', boutique: localStorage.getItem('jn_boutique_nom')||'JN BOUTIQUE', trial_start: debut } });
-    }
-  }catch(e){ console.log(e); }
   if(!debut){debut=Date.now();localStorage.setItem(TRIAL_KEY,String(debut));}
   const fin=Number(localStorage.getItem(SUB_KEY)||0);
   const maintenant=Date.now();
@@ -399,25 +382,27 @@ async function verifierAbonnement(){
   const jours=Math.max(0,Math.ceil((essaiFin-maintenant)/(24*60*60*1000)));
   const etat=document.getElementById('etatAbonnement');
   if(etat)etat.textContent=fin>maintenant?'Abonnement actif jusqu’au '+new Date(fin).toLocaleDateString('fr-FR'):(actif?'Essai gratuit : '+jours+' jour(s) restant(s). Après : 20 000 FC / mois.':'Essai terminé. Abonnement : 20 000 FC / mois.');
-  const bloc=document.getElementById('ecranBlocage'); if(bloc) bloc.classList.toggle('hidden',actif);
+  document.getElementById('ecranBlocage').classList.toggle('hidden',actif);
   document.querySelectorAll('body > section, body > nav').forEach(x=>x.classList.toggle('hidden',!actif));
 }
-async function activerAbonnement(){
+function activerAbonnement(){
   let key = document.getElementById('codeActivation').value.trim().toUpperCase();
-  if(!key){ alert('Tia code liboso.'); return; }
-  const { data, error } = await supabaseClient.from('codes_activation').select('*').eq('code', key).single();
-  if(error || !data){ alert('Clé ya lokuta, vérifie bien.'); return; }
-  if(data.utilise && data.device_id !== DEVICE_ID){ alert('Ce code est déjà utilisé par une autre boutique.'); return; }
-  if(data.expire_le && new Date(data.expire_le) < new Date()){ alert('Cette clé est déjà expirée.'); return; }
-  let expireDate = data.expire_le ? new Date(data.expire_le) : new Date(Date.now() + 30*24*60*60*1000);
-  await supabaseClient.from('codes_activation').update({ utilise: true, device_id: DEVICE_ID, boutique: localStorage.getItem('jn_boutique_nom')||'JN BOUTIQUE', expire_le: expireDate.toISOString() }).eq('code', key);
-  localStorage.setItem(SUB_KEY, String(expireDate.getTime()));
-  alert("Bravo ! Activé jusqu'au " + expireDate.toLocaleDateString('fr-FR'));
+  let parts = key.split('-');
+  if(parts.length !== 3 || parts[0] !== 'JN'){ alert('Clé ya lokuta, vérifie bien.'); return; }
+  let dateStr = parts[1];
+  let code = parts[2];
+  let attendu = String((parseInt(dateStr) * 3 + 1111) % 10000).padStart(4,'0');
+  if(code !== attendu){ alert('Clé ya lokuta.'); return; }
+  let an = dateStr.substring(0,4), mo = dateStr.substring(4,6), jo = dateStr.substring(6,8);
+  let expDate = new Date(an, mo-1, jo);
+  if(expDate < new Date()){ alert('Cette clé est déjà expirée.'); return; }
+  localStorage.setItem(SUB_KEY, String(expDate.getTime()));
+  alert("Bravo ! Activé jusqu'au " + jo + "/" + mo + "/" + an);
   verifierAbonnement();
 }
 (async ()=>{
   await loadFromCloud();
-  charger();appliquerNom();maj();await verifierAbonnement();
+  charger();appliquerNom();maj();verifierAbonnement();
 })();
 </script>
 </body>
