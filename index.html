@@ -75,7 +75,7 @@ hr{border:0;border-top:1px solid #e5e7eb;margin:18px 0}
 <script>
 'use strict';
 const SUPABASE_URL="https://gzksobavjdpdtnuxweaj.supabase.co";
-sb_publishable_FdpkdOnWrSW30KFLpQYNuA_gY0Dj_wH;
+const SUPABASE_KEY="sb_publishable_FdpkdOnWrSW30KFLpQYNuA_gY0Dj_wH";
 let supabaseClient=null;
 try{if(window.supabase?.createClient)supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);}catch(e){console.warn(e);}
 let DEVICE_ID=localStorage.getItem('jn_device_id');
@@ -161,7 +161,7 @@ async function loadFromCloud(){
   return false;
 }
 function setSync(msg){const el=document.getElementById('syncEtat');if(el)el.textContent=msg;}
-async function syncManuelle(){setSync('Synchronisation...');const ok=await saveToCloud();if(!ok&&!supabaseClient)setSync('Mode local : Supabase non chargé.');}
+async function syncManuelle(){setSync('Connexion à Supabase...');const loaded=await loadFromCloud();charger();chargerCatalogue();appliquerNom();maj();const ok=await saveToCloud();if(ok)setSync(loaded?'Données récupérées et sauvegardées sur Supabase. ☁️':'Sauvegarde envoyée sur Supabase. ☁️');else if(!supabaseClient)setSync('Mode local : Supabase non chargé.');}
 function sauvegarderSilencieux(){localStorage.setItem(STORAGE_KEY,JSON.stringify(ventes));}
 function sauvegarder(){sauvegarderSilencieux();saveToCloud();}
 function charger(){try{const saved=localStorage.getItem(STORAGE_KEY),old=localStorage.getItem(OLD_KEY);ventes=JSON.parse(saved||old||'[]');if(!Array.isArray(ventes))ventes=[];ventes=ventes.map((v,i)=>{const total=Math.max(0,Number(v.total)||0),paye=Math.min(total,Math.max(0,Number(v.paye)||0));return {...v,id:v.id||('V'+Date.now()+i),client:String(v.client||'Client'),produit:String(v.produit||'Produit'),total,paye,reste:Math.max(0,total-paye),date:v.date||new Date().toLocaleString('fr-FR'),jour:v.jour||dateKeyFrom(v.date),paiements:(Array.isArray(v.paiements)&&v.paiements.length)?v.paiements:(paye>0?[{montant:paye,date:v.date,jour:v.jour||dateKeyFrom(v.date),note:'Paiement initial'}]:[])};});sauvegarderSilencieux();}catch(e){ventes=[];}}
