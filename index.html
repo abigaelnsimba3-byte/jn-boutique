@@ -33,7 +33,16 @@ hr{border:0;border-top:1px solid #e5e7eb;margin:18px 0}
 </style>
 </head>
 <body>
-<header class="top"><div><b id="shopTitle">JN BOUTIQUE</b><br><small>Gestion ya boutique</small></div><div class="badge">MALAMU ✅</div></header>
+<div id="authGate" style="position:fixed;inset:0;background:#fff7ed;z-index:1000;display:flex;align-items:center;justify-content:center;padding:22px">
+  <div class="card" style="width:100%;max-width:440px;text-align:center;padding:24px">
+    <div style="font-size:42px">🏪</div>
+    <h2 style="margin:8px 0">Bienvenue dans JN BOUTIQUE</h2>
+    <p class="muted">Connecte-toi avec ton compte Google pour retrouver les données de ta boutique en sécurité.</p>
+    <button class="btn-green" id="googleLoginBtn" onclick="signInGoogle()">🔐 Continuer avec Google</button>
+    <p id="authMessage" class="notice">Chaque boutique doit utiliser son propre compte Gmail.</p>
+  </div>
+</div>
+<header class="top"><div><b id="shopTitle">JN BOUTIQUE</b><br><small>Gestion ya boutique</small></div><div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px"><div class="badge">MALAMU ✅</div><button class="btn-light" style="width:auto;padding:6px 9px;margin:0;font-size:12px" onclick="signOutGoogle()">Déconnexion</button></div></header>
 
 <section id="page-accueil"><div class="card"><h3>LELO - Ventes ya lelo</h3><div class="big" id="totalJour">0 Fc</div><div class="row" style="margin-top:12px"><div class="mini"><small>NA ZUI LEO</small><b class="green" id="encaisseJour">0 Fc</b></div><div class="mini"><small>NIONGO NIONSO</small><b class="red" id="totalNiongo">0 Fc</b></div></div></div>
 <div class="card"><h3>⚡ TEKISA MBANGU</h3><button class="btn-green" onclick="show('vente')">+ TEKISA - Nouvelle vente</button><button class="btn-dark" onclick="show('catalogue')">📦 CATALOGUE - Mes articles & prix</button></div>
@@ -78,33 +87,85 @@ const SUPABASE_URL="https://gzksobavjdpdtnuxweaj.supabase.co";
 const SUPABASE_KEY="sb_publishable_FdpkdOnWrSW30KFLpQYNuA_gY0Dj_wH";
 let supabaseClient=null;
 try{if(window.supabase?.createClient)supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);}catch(e){console.warn(e);}
-let DEVICE_ID=localStorage.getItem('jn_device_id');
-if(!DEVICE_ID){DEVICE_ID='JN-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8).toUpperCase();localStorage.setItem('jn_device_id',DEVICE_ID);}
+let DEVICE_ID=null;
 let CLOUD_USER_ID=null;
 let cloudAuthPromise=null;
-const STORAGE_KEY='jn_boutique_ventes_v2',OLD_KEY='jn_ventes',TRIAL_KEY='jn_boutique_trial_start',SUB_KEY='jn_boutique_subscription_until',CATALOG_KEY='jn_boutique_catalogue_v1';
+let activeAuthUserId=null;
+let STORAGE_KEY='',OLD_KEY='jn_ventes',TRIAL_KEY='',SUB_KEY='',CATALOG_KEY='';
 let ventes=[],catalogue=[],editId=null;
+function setUserStorage(user){
+  const uid=user.id;
+  CLOUD_USER_ID=uid;
+  DEVICE_ID='JN-'+uid;
+  STORAGE_KEY='jn_boutique_ventes_v2_'+uid;
+  CATALOG_KEY='jn_boutique_catalogue_v1_'+uid;
+  TRIAL_KEY='jn_boutique_trial_start_'+uid;
+  SUB_KEY='jn_boutique_subscription_until_'+uid;
+  // Reprendre une ancienne sauvegarde locale uniquement si ce compte n'a pas encore son espace.
+  if(!localStorage.getItem(STORAGE_KEY)){
+    const old=localStorage.getItem('jn_boutique_ventes_v2')||localStorage.getItem(OLD_KEY);
+    if(old){localStorage.setItem(STORAGE_KEY,old);localStorage.removeItem('jn_boutique_ventes_v2');localStorage.removeItem(OLD_KEY);}
+  }
+  if(!localStorage.getItem(CATALOG_KEY)){
+    const oldCatalogue=localStorage.getItem('jn_boutique_catalogue_v1');
+    if(oldCatalogue){localStorage.setItem(CATALOG_KEY,oldCatalogue);localStorage.removeItem('jn_boutique_catalogue_v1');}
+  }
+}
+function showAuthMessage(message){const el=document.getElementById('authMessage');if(el)el.textContent=message;}
+function showAuthGate(message){const gate=document.getElementById('authGate');if(gate)gate.style.display='flex';if(message)showAuthMessage(message);}
+function hideAuthGate(){const gate=document.getElementById('authGate');if(gate)gate.style.display='none';}
+async function signInGoogle(){
+  if(!supabaseClient){showAuthMessage('Connexion impossible : la bibliothèque Supabase ne s’est pas chargée. Vérifie Internet puis actualise.');return;}
+  const btn=document.getElementById('googleLoginBtn');if(btn){btn.disabled=true;btn.textContent='Ouverture de Google...';}
+  const {error}=await supabaseClient.auth.signInWithOAuth({provider:'google',options:{redirectTo:'https://abigaelnsimba3-byte.github.io/jn-boutique/'}});
+  if(error){showAuthMessage('Erreur Google : '+error.message);if(btn){btn.disabled=false;btn.textContent='🔐 Continuer avec Google';}}
+}
+async function signOutGoogle(){if(!supabaseClient)return;const {error}=await supabaseClient.auth.signOut();if(error)alert('Déconnexion impossible : '+error.message);}
+async function ensureCloudUser(){
+  if(!supabaseClient)throw new Error('Supabase ne s’est pas chargé.');
+  if(CLOUD_USER_ID)return CLOUD_USER_ID;
+  if(cloudAuthPromise)return cloudAuthPromise;
+  cloudAuthPromise=(async()=>{
+    const {data,error}=await supabaseClient.auth.getSession();
+    if(error)throw error;
+    if(!data.session?.user?.id)throw new Error('Connecte-toi avec Google avant la synchronisation.');
+    setUserStorage(data.session.user);
+    return CLOUD_USER_ID;
+  })();
+  try{return await cloudAuthPromise;}finally{cloudAuthPromise=null;}
+}
+async function ouvrirApplication(user){
+  if(!user?.id||activeAuthUserId===user.id)return;
+  activeAuthUserId=user.id;
+  setUserStorage(user);
+  hideAuthGate();
+  showAuthMessage('Compte Google connecté.');
+  setSync('Chargement des données de ta boutique...');
+  const loaded=await loadFromCloud();
+  charger();chargerCatalogue();appliquerNom();maj();verifierAbonnement();
+  if(!loaded)await saveToCloud();
+}
+function fermerApplication(){
+  activeAuthUserId=null;CLOUD_USER_ID=null;DEVICE_ID=null;ventes=[];catalogue=[];panier=[];
+  const blocker=document.getElementById('ecranBlocage');if(blocker)blocker.classList.add('hidden');
+  showAuthGate('Tu es déconnecté. Reconnecte-toi avec ton compte Google.');
+}
+async function initialiserConnexion(){
+  if(!supabaseClient){showAuthGate('Supabase ne s’est pas chargé. Vérifie Internet puis actualise la page.');return;}
+  supabaseClient.auth.onAuthStateChange((event,session)=>{
+    if(event==='SIGNED_IN'&&session?.user)window.setTimeout(()=>ouvrirApplication(session.user),0);
+    if(event==='SIGNED_OUT')fermerApplication();
+  });
+  const {data,error}=await supabaseClient.auth.getSession();
+  if(error){showAuthGate('Erreur de session : '+error.message);return;}
+  if(data.session?.user)await ouvrirApplication(data.session.user);
+  else showAuthGate('Connecte-toi avec ton compte Google pour commencer.');
+}
 
 function todayKey(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
 function dateKeyFrom(value){if(!value)return todayKey();const d=new Date(value);return Number.isNaN(d.getTime())?todayKey():d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
 function money(n){return (Number(n)||0).toLocaleString('fr-FR')+' Fc';}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-async function ensureCloudUser(){
-  if(!supabaseClient) return null;
-  if(CLOUD_USER_ID) return CLOUD_USER_ID;
-  if(cloudAuthPromise) return cloudAuthPromise;
-  cloudAuthPromise=(async()=>{
-    const {data:{session},error}=await supabaseClient.auth.getSession();
-    if(error) throw error;
-    if(session?.user?.id){CLOUD_USER_ID=session.user.id;return CLOUD_USER_ID;}
-    const {data,error:authError}=await supabaseClient.auth.signInAnonymously();
-    if(authError) throw authError;
-    CLOUD_USER_ID=data?.user?.id||null;
-    if(!CLOUD_USER_ID) throw new Error('Compte de sauvegarde non créé.');
-    return CLOUD_USER_ID;
-  })();
-  try{return await cloudAuthPromise;}finally{cloudAuthPromise=null;}
-}
 function localHasData(){
   try{return (JSON.parse(localStorage.getItem(STORAGE_KEY)||'[]').length>0)||(JSON.parse(localStorage.getItem(CATALOG_KEY)||'[]').length>0);}catch(e){return false;}
 }
@@ -194,7 +255,7 @@ function sauverNomBoutique(){const nom=document.getElementById('nomBoutique').va
 function appliquerNom(){const nom=localStorage.getItem('jn_boutique_nom')||'JN BOUTIQUE';document.getElementById('shopTitle').textContent=nom;document.getElementById('nomBoutique').value=nom;}
 function verifierAbonnement(){let debut=Number(localStorage.getItem(TRIAL_KEY));if(!debut){debut=Date.now();localStorage.setItem(TRIAL_KEY,String(debut));}const fin=Number(localStorage.getItem(SUB_KEY)||0),maintenant=Date.now(),essaiFin=debut+3*24*60*60*1000,actif=fin>maintenant||maintenant<essaiFin,jours=Math.max(0,Math.ceil((essaiFin-maintenant)/(24*60*60*1000))),etat=document.getElementById('etatAbonnement');if(etat)etat.textContent=fin>maintenant?'Abonnement actif jusqu’au '+new Date(fin).toLocaleDateString('fr-FR'):(actif?'Essai gratuit : '+jours+' jour(s) restant(s). Après : 20 000 FC / mois.':'Essai terminé. Abonnement : 20 000 FC / mois.');document.getElementById('ecranBlocage').classList.toggle('hidden',actif);document.querySelectorAll('body > section, body > nav').forEach(x=>x.classList.toggle('hidden',!actif));}
 function activerAbonnement(){const key=document.getElementById('codeActivation').value.trim().toUpperCase(),parts=key.split('-');if(parts.length!==3||parts[0]!=='JN'){alert('Clé ya lokuta.');return;}const dateStr=parts[1],code=parts[2],attendu=String((parseInt(dateStr)*3+1111)%10000).padStart(4,'0');if(code!==attendu){alert('Clé ya lokuta.');return;}const an=dateStr.substring(0,4),mo=dateStr.substring(4,6),jo=dateStr.substring(6,8),expDate=new Date(an,mo-1,jo);if(!/^\d{8}$/.test(dateStr)||Number.isNaN(expDate.getTime())||expDate<new Date()){alert('Cette clé est déjà expirée ou invalide.');return;}localStorage.setItem(SUB_KEY,String(expDate.getTime()));alert("Bravo ! Activé jusqu'au "+jo+"/"+mo+"/"+an);verifierAbonnement();}
-(async()=>{await loadFromCloud();charger();chargerCatalogue();appliquerNom();maj();verifierAbonnement();if(CLOUD_USER_ID)await saveToCloud();})();
+initialiserConnexion().catch(e=>{console.error(e);showAuthGate('Erreur de démarrage : '+(e.message||e));});
 </script>
 </body>
 </html>
