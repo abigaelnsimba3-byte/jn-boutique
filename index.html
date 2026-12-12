@@ -79,12 +79,12 @@ hr{border:0;border-top:1px solid #e5e7eb;margin:18px 0}
 <section id="page-niongo" class="hidden"><div class="card"><h3>🔴 NIONGO - Dettes</h3><button class="btn-dark" onclick="imprimerPage()">🖨️ Imprimer</button><div id="listeNiongo"></div></div></section>
 <section id="page-histo" class="hidden"><div class="card"><h3>📋 HISTO - Historique</h3><label>🔎 Recherche (date, client, article, facture)</label><input id="rechercheHisto" placeholder="Ex: 10 décembre, Adolo, Savon, 0012" oninput="majHisto()"><button class="btn-dark" onclick="imprimerPage()">🖨️ Imprimer</button><div id="listeHisto"></div></div></section>
 <section id="page-caisse" class="hidden"><div class="card"><h3>💰 CAISSE</h3><button class="btn-dark" onclick="imprimerPage()">🖨️ Imprimer</button><div class="row"><div class="mini"><small>TOTAL ENTRÉES</small><b class="green" id="caisseEntrees">0 Fc</b></div><div class="mini"><small>TOTAL SORTIES</small><b class="red" id="caisseSorties">0 Fc</b></div></div><div class="mini" style="margin-top:10px"><small>SOLDE RÉEL</small><div class="big" id="caisseSolde">0 Fc</div></div><div id="caissePeriodes"></div></div><div class="card"><h3>➖ Sorties de caisse</h3><button class="btn-red" onclick="ajouterSortie()">＋ Ajouter une sortie</button><div id="listeSorties"></div></div><div class="card"><h3>📥 Entrées automatiques</h3><p class="muted">Entrées issues des ventes cash et paiements cash des dettes. Aucune entrée manuelle.</p><div id="listeEntrees"></div></div></section>
-<section id="page-admin" class="hidden"><div class="card"><h3>👑 ADMINISTRATEUR JN</h3><button class="btn-dark" onclick="imprimerPage()">🖨️ Imprimer</button><p class="muted">Vue de contrôle en lecture seule des boutiques enregistrées dans Supabase.</p><button class="btn-dark" onclick="chargerBoutiquesAdmin()">Actualiser les boutiques</button><div id="listeBoutiquesAdmin" class="muted" style="margin-top:12px">Chargement non effectué.</div></div></section>
+<section id="page-admin" class="hidden"><div class="card"><h3>👑 ADMINISTRATEUR JN</h3><button class="btn-dark" onclick="imprimerPage()">🖨️ Imprimer</button><p class="muted">Gestion des boutiques et des abonnements. Prix : 20 000 FC par mois. Paiement reçu en espèces.</p><button class="btn-dark" onclick="chargerBoutiquesAdmin()">Actualiser les boutiques</button><div id="listeBoutiquesAdmin" class="muted" style="margin-top:12px">Chargement non effectué.</div></div></section>
 <section id="page-param" class="hidden"><div class="card"><h3>🔐 SÉCURITÉ - Code du patron</h3><button class="btn-dark" onclick="imprimerPage()">🖨️ Imprimer</button><p class="muted">Crée un code à 4 chiffres. Il sera demandé pour les modifications et suppressions sensibles.</p><div id="etatCodePatron" class="notice"></div><label>Nouveau code à 4 chiffres</label><input id="nouveauPin" inputmode="numeric" maxlength="4" placeholder="••••"><button class="btn-green" onclick="configurerPin()">Créer / Changer le code</button><button class="btn-light" onclick="reinitialiserPinAvecGmail()">Code oublié ? Réinitialiser avec Gmail</button></div><div class="card"><h3>⚙️ PARAMÈTRE - Boutique</h3><label>Kombo ya boutique</label><input id="nomBoutique" maxlength="45" placeholder="JN BOUTIQUE"><button class="btn-green" onclick="sauverNomBoutique()">ENREGISTRER</button><hr><h3>💾 SAUVEGARDE</h3><button class="btn-orange" onclick="exporter()">📤 SAUVEGARDER - Télécharger</button><label>Récupérer une sauvegarde JSON</label><input type="file" id="fichierImport" accept=".json,application/json"><button class="btn-dark" onclick="importer()">📥 RÉCUPÉRER MES DONNÉES</button></div>
 <div class="card"><h3>🔑 ABONNEMENT JN BOUTIQUE</h3><p id="etatAbonnement" class="notice">Essai gratuit : 3 jours. Après, abonnement : 20 000 FC / mois.</p></div>
 <div class="card"><h3>☁️ SYNCHRONISATION</h3><p class="muted">Les ventes sont conservées sur ce téléphone et envoyées à Supabase lorsque la connexion et les autorisations sont correctes. Vérifie le statut après chaque synchronisation.</p><button class="btn-light" onclick="syncManuelle()">Synchroniser maintenant</button><p id="syncEtat" class="muted"></p></div></section>
 
-<div id="ecranBlocage" class="hidden" style="position:fixed;inset:0;background:#fff7ed;z-index:20;padding:22px;overflow:auto"><div class="card" style="max-width:480px;margin:35px auto"><h3>🔒 ABONNEMENT TERMINÉ</h3><p>Les 3 jours d'essai sont terminés. Payer 20 000 FC pour continuer.</p><label>Code d'activation</label><input id="codeActivation" placeholder="Tia code awa"><button class="btn-green" onclick="activerAbonnement()">ACTIVER MON APPLICATION</button></div></div>
+<div id="ecranBlocage" class="hidden" style="position:fixed;inset:0;background:#fff7ed;z-index:20;padding:22px;overflow:auto"><div class="card" style="max-width:480px;margin:35px auto"><h3>🔒 ABONNEMENT TERMINÉ</h3><p>Essai gratuit terminé. Pour continuer, le paiement est de <b>20 000 FC par mois</b>.</p><p>Fais le paiement auprès de l’administrateur JN BOUTIQUE. Dès que le paiement en espèces est confirmé et enregistré, ton accès sera réactivé automatiquement à la prochaine vérification.</p><p id="messageAbonnement" class="notice">Statut de l’abonnement en attente de vérification.</p><button class="btn-green" onclick="verifierAbonnement()">VÉRIFIER MON ABONNEMENT</button><button class="btn-light" onclick="signOutGoogle()">SE DÉCONNECTER</button></div></div>
 
 <nav class="nav"><button class="active" id="nav-accueil" onclick="show('accueil')">🏠<br>NDAKU</button><button id="nav-vente" onclick="show('vente')">🛒<br>TEKISA</button><button id="nav-catalogue" onclick="show('catalogue')">📦<br>CATALOGUE</button><button id="nav-niongo" onclick="show('niongo')">🔴<br>NIONGO</button><button id="nav-histo" onclick="show('histo')">📋<br>HISTO</button><button id="nav-caisse" onclick="show('caisse')">💰<br>CAISSE</button><button id="nav-param" onclick="show('param')">⚙️<br>PLUS</button><button id="nav-admin" class="hidden" onclick="show('admin')">👑<br>ADMIN</button></nav>
 
@@ -165,7 +165,7 @@ async function ouvrirApplication(user){
   setSync('Chargement des données de ta boutique...');
   const result=await loadFromCloud();
   if(result==='error'){setSync('Connexion cloud impossible : aucune synchronisation effectuée. Vérifie les paramètres Supabase.');return;}
-  charger();chargerCatalogue();appliquerNom();maj();verifierAbonnement();
+  charger();chargerCatalogue();appliquerNom();maj();await verifierAbonnement();
   if(result==='empty')await saveToCloud();
 }
 function fermerApplication(){
@@ -298,22 +298,95 @@ function exporter(){const data={application:'JN BOUTIQUE',version:4,exporteLe:ne
 function importer(){const file=document.getElementById('fichierImport').files[0];if(!file){alert('Choisis un fichier.');return;}const r=new FileReader();r.onload=()=>{try{const p=JSON.parse(r.result),arr=Array.isArray(p)?p:p.ventes;if(!Array.isArray(arr))throw new Error('Format');if(!confirm('Remplacer les ventes actuelles par '+arr.length+' ventes ?'))return;ventes=arr.map((v,i)=>{const total=Math.max(0,Number(v.total??v.montant)||0),paye=Math.min(total,Math.max(0,Number(v.paye??v.montant)||0));return {...v,id:v.id||('I'+Date.now()+i),total,paye,reste:total-paye,jour:v.jour||dateKeyFrom(v.date),paiements:Array.isArray(v.paiements)?v.paiements:[]};});if(p.catalogue&&Array.isArray(p.catalogue)){catalogue=p.catalogue;sauvegarderCatalogue();}sauvegarder();maj();alert('Sauvegarde récupérée. Malamu !');show('accueil');}catch(e){alert('Fichier non valide.');}};r.readAsText(file);}
 function sauverNomBoutique(){const nom=document.getElementById('nomBoutique').value.trim();if(!nom){alert('Tia kombo ya boutique.');return;}localStorage.setItem(SHOP_KEY,nom);appliquerNom();saveToCloud();alert('Kombo ebombami !');}
 function appliquerNom(){const nom=localStorage.getItem(SHOP_KEY)||'JN BOUTIQUE';document.getElementById('shopTitle').textContent=nom;document.getElementById('nomBoutique').value=nom;}
-function verifierAbonnement(){let debut=Number(localStorage.getItem(TRIAL_KEY));if(!debut){debut=Date.now();localStorage.setItem(TRIAL_KEY,String(debut));}const fin=Number(localStorage.getItem(SUB_KEY)||0),maintenant=Date.now(),essaiFin=debut+3*24*60*60*1000,actif=fin>maintenant||maintenant<essaiFin,jours=Math.max(0,Math.ceil((essaiFin-maintenant)/(24*60*60*1000))),etat=document.getElementById('etatAbonnement');if(etat)etat.textContent=fin>maintenant?'Abonnement actif jusqu’au '+new Date(fin).toLocaleDateString('fr-FR'):(actif?'Essai gratuit : '+jours+' jour(s) restant(s). Après : 20 000 FC / mois.':'Essai terminé. Abonnement : 20 000 FC / mois.');document.getElementById('ecranBlocage').classList.toggle('hidden',actif);document.querySelectorAll('body > section, body > nav').forEach(x=>x.classList.toggle('hidden',!actif));}
-function activerAbonnement(){const key=document.getElementById('codeActivation').value.trim().toUpperCase(),parts=key.split('-');if(parts.length!==3||parts[0]!=='JN'){alert('Clé ya lokuta.');return;}const dateStr=parts[1],code=parts[2],attendu=String((parseInt(dateStr)*3+1111)%10000).padStart(4,'0');if(code!==attendu){alert('Clé ya lokuta.');return;}const an=dateStr.substring(0,4),mo=dateStr.substring(4,6),jo=dateStr.substring(6,8),expDate=new Date(an,mo-1,jo);if(!/^\d{8}$/.test(dateStr)||Number.isNaN(expDate.getTime())||expDate<new Date()){alert('Cette clé est déjà expirée ou invalide.');return;}localStorage.setItem(SUB_KEY,String(expDate.getTime()));alert("Bravo ! Activé jusqu'au "+jo+"/"+mo+"/"+an);verifierAbonnement();}
+async function appelerAbonnement(action, payload={}){
+  if(!supabaseClient)throw new Error('Connexion Supabase indisponible.');
+  const {data,error}=await supabaseClient.auth.getSession();
+  if(error)throw error;
+  const token=data.session?.access_token;
+  if(!token)throw new Error('Session Google expirée. Reconnecte-toi.');
+  const response=await fetch(SUPABASE_URL+'/functions/v1/jn-boutique-subscriptions',{
+    method:'POST',
+    headers:{'Authorization':'Bearer '+token,'apikey':SUPABASE_KEY,'Content-Type':'application/json'},
+    body:JSON.stringify({action,...payload})
+  });
+  let result={};try{result=await response.json();}catch(e){}
+  if(!response.ok||result.error)throw new Error(result.error||('Erreur serveur ('+response.status+').'));
+  return result;
+}
+async function verifierAbonnement(){
+  const etat=document.getElementById('etatAbonnement');
+  const bloc=document.getElementById('ecranBlocage');
+  const message=document.getElementById('messageAbonnement');
+  try{
+    const sub=await appelerAbonnement('status');
+    if(sub.is_admin||isAdmin){
+      if(etat)etat.textContent='Compte administrateur actif. Gestion des boutiques disponible.';
+      if(bloc)bloc.classList.add('hidden');
+      document.querySelectorAll('body > section, body > nav').forEach(x=>x.classList.remove('hidden'));
+      const nav=document.getElementById('nav-admin');if(nav)nav.classList.remove('hidden');
+      return sub;
+    }
+    const actif=!!sub.active;
+    if(etat){
+      if(sub.status==='paid')etat.textContent='Abonnement payé jusqu’au '+new Date(sub.paid_until).toLocaleDateString('fr-FR')+'.';
+      else if(sub.status==='trial')etat.textContent='Essai gratuit jusqu’au '+new Date(sub.trial_ends_at).toLocaleDateString('fr-FR')+'. Après : 20 000 FC / mois.';
+      else if(sub.status==='suspended')etat.textContent='Accès suspendu par l’administrateur. Contacte JN BOUTIQUE.';
+      else etat.textContent='Essai terminé. Abonnement : 20 000 FC / mois.';
+    }
+    if(message)message.textContent=sub.status==='suspended'?'Ton accès est suspendu. Contacte l’administrateur.':'Ton essai est terminé. Fais le paiement de 20 000 FC par mois auprès de l’administrateur.';
+    if(bloc)bloc.classList.toggle('hidden',actif);
+    document.querySelectorAll('body > section, body > nav').forEach(x=>x.classList.toggle('hidden',!actif));
+    return sub;
+  }catch(e){
+    console.warn('Vérification abonnement:',e);
+    if(isAdmin){if(bloc)bloc.classList.add('hidden');document.querySelectorAll('body > section, body > nav').forEach(x=>x.classList.remove('hidden'));return null;}
+    if(etat)etat.textContent='Vérification du paiement impossible pour le moment. Vérifie ta connexion Internet.';
+    if(message)message.textContent='Impossible de vérifier le serveur. Réessaie lorsque Internet fonctionne.';
+    // Ne bloque pas les ventes hors-ligne si le serveur est momentanément indisponible.
+    if(bloc)bloc.classList.add('hidden');
+    document.querySelectorAll('body > section, body > nav').forEach(x=>x.classList.remove('hidden'));
+    return null;
+  }
+}
+async function adminPaiement(userId){
+  if(!isAdmin)return;
+  const raw=prompt('Combien de mois le client paie-t-il ? (1 à 24)', '1');
+  if(raw===null)return;
+  const months=Number(raw);
+  if(!Number.isInteger(months)||months<1||months>24){alert('Entre un nombre de mois entre 1 et 24.');return;}
+  const amount=months*20000;
+  if(!confirm('Confirmer la réception en espèces de '+money(amount)+' pour '+months+' mois ?'))return;
+  const note=prompt('Note facultative (ex. reçu cash, référence) :','')||'';
+  try{const result=await appelerAbonnement('admin_payment',{user_id:userId,months,amount_fc:amount,note});alert(result.message+'\nValable jusqu’au '+new Date(result.paid_until).toLocaleDateString('fr-FR'));await chargerBoutiquesAdmin();}
+  catch(e){alert('Paiement non confirmé : '+e.message+'\nVérifie la liste avant de recommencer.');}
+}
+async function adminChangerEtat(userId, suspendre){
+  if(!isAdmin)return;
+  const action=suspendre?'admin_suspend':'admin_reactivate';
+  const question=suspendre?'Suspendre cette boutique ? Ses données seront conservées.':'Réactiver cette boutique ?';
+  if(!confirm(question))return;
+  try{const result=await appelerAbonnement(action,{user_id:userId});alert(result.message||'Opération effectuée.');await chargerBoutiquesAdmin();}
+  catch(e){alert('Opération impossible : '+e.message);}
+}
 async function chargerBoutiquesAdmin(){
   const zone=document.getElementById('listeBoutiquesAdmin');
   if(!isAdmin){if(zone)zone.textContent='Accès réservé à l’administrateur.';return;}
   if(!zone)return;
-  zone.textContent='Chargement des boutiques...';
+  zone.textContent='Chargement des boutiques et abonnements...';
   try{
-    const {data,error}=await supabaseClient.from('app_data').select('owner_id,data').order('owner_id');
-    if(error)throw error;
-    if(!data?.length){zone.innerHTML='<div class="empty">Aucune boutique enregistrée.</div>';return;}
-    zone.innerHTML=data.map(row=>{
-      const d=row.data||{},nb=Array.isArray(d.ventes)?d.ventes.length:0,total=(d.ventes||[]).reduce((a,v)=>a+(Number(v.total)||0),0);
-      return '<div class="art"><b>'+esc(d.boutique||'JN BOUTIQUE')+'</b><br><small>'+esc(d.owner_email||'Email non renseigné')+'</small><br><small>ID compte : '+esc(row.owner_id)+'</small><br>Ventes enregistrées : <b>'+nb+'</b><br>Montant cumulé : <b>'+money(total)+'</b><br><small>Dernière sauvegarde : '+esc(d.saved_at||'Inconnue')+'</small></div>';
+    const result=await appelerAbonnement('admin_list');
+    const boutiques=(result.boutiques||[]).filter(b=>b.user_id!==ADMIN_USER_ID);
+    if(!boutiques.length){zone.innerHTML='<div class="empty">Aucun compte boutique enregistré.</div>';return;}
+    zone.innerHTML=boutiques.map(b=>{
+      const status=b.status||'expired';
+      const label=status==='paid'?'PAYÉ':status==='trial'?'ESSAI':status==='suspended'?'SUSPENDU':'EXPIRÉ';
+      const date=status==='paid'&&b.paid_until?new Date(b.paid_until).toLocaleDateString('fr-FR'):'Fin essai : '+(b.trial_ends_at?new Date(b.trial_ends_at).toLocaleDateString('fr-FR'):'inconnue');
+      const payment=b.latest_payment?'<br><small>Dernier paiement : '+money(b.latest_payment.amount_fc)+' · '+esc(new Date(b.latest_payment.created_at).toLocaleDateString('fr-FR'))+'</small>':'<br><small>Aucun paiement enregistré.</small>';
+      const payBtn='<button class="btn-green" onclick="adminPaiement('+JSON.stringify(b.user_id)+')">＋ Paiement cash</button>';
+      const stateBtn=status==='suspended'?'<button class="btn-dark" onclick="adminChangerEtat('+JSON.stringify(b.user_id)+',false)">Réactiver</button>':'<button class="btn-red" onclick="adminChangerEtat('+JSON.stringify(b.user_id)+',true)">Suspendre</button>';
+      return '<div class="art"><b>'+esc(b.boutique||'JN BOUTIQUE')+'</b><br><small>'+esc(b.email||'Email non renseigné')+'</small><br><small>Compte : '+esc(b.user_id)+'</small><br><b>État : '+label+'</b><br><small>'+esc(date)+'</small>'+payment+'<div class="actions">'+payBtn+stateBtn+'</div></div>';
     }).join('');
-  }catch(e){zone.textContent='Impossible de charger les boutiques : '+String(e.message||e);}
+  }catch(e){zone.textContent='Impossible de charger les abonnements : '+String(e.message||e);}
 }
 
 
