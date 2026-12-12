@@ -382,8 +382,8 @@ async function chargerBoutiquesAdmin(){
       const label=status==='paid'?'PAYÉ':status==='trial'?'ESSAI':status==='suspended'?'SUSPENDU':'EXPIRÉ';
       const date=status==='paid'&&b.paid_until?new Date(b.paid_until).toLocaleDateString('fr-FR'):'Fin essai : '+(b.trial_ends_at?new Date(b.trial_ends_at).toLocaleDateString('fr-FR'):'inconnue');
       const payment=b.latest_payment?'<br><small>Dernier paiement : '+money(b.latest_payment.amount_fc)+' · '+esc(new Date(b.latest_payment.created_at).toLocaleDateString('fr-FR'))+'</small>':'<br><small>Aucun paiement enregistré.</small>';
-      const payBtn='<button class="btn-green" onclick="adminPaiement('+JSON.stringify(b.user_id)+')">＋ Paiement cash</button>';
-      const stateBtn=status==='suspended'?'<button class="btn-dark" onclick="adminChangerEtat('+JSON.stringify(b.user_id)+',false)">Réactiver</button>':'<button class="btn-red" onclick="adminChangerEtat('+JSON.stringify(b.user_id)+',true)">Suspendre</button>';
+      const payBtn='<button class="btn-green" onclick="adminPaiement('+inlineJsArg(b.user_id)+')">＋ Paiement cash</button>';
+      const stateBtn=status==='suspended'?'<button class="btn-dark" onclick="adminChangerEtat('+inlineJsArg(b.user_id)+',false)">Réactiver</button>':'<button class="btn-red" onclick="adminChangerEtat('+inlineJsArg(b.user_id)+',true)">Suspendre</button>';
       return '<div class="art"><b>'+esc(b.boutique||'JN BOUTIQUE')+'</b><br><small>'+esc(b.email||'Email non renseigné')+'</small><br><small>Compte : '+esc(b.user_id)+'</small><br><b>État : '+label+'</b><br><small>'+esc(date)+'</small>'+payment+'<div class="actions">'+payBtn+stateBtn+'</div></div>';
     }).join('');
   }catch(e){zone.textContent='Impossible de charger les abonnements : '+String(e.message||e);}
