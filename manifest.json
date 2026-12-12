@@ -1,0 +1,16 @@
+{
+  "id": "./",
+  "name": "JN BOUTIQUE",
+  "short_name": "JN BOUTIQUE",
+  "description": "Application de gestion de boutique, ventes, catalogue, dettes et caisse.",
+  "lang": "fr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#fff7ed",
+  "theme_color": "#111827",
+  "icons": [
+    { "src": "./icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}

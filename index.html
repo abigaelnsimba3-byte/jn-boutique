@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#111827">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./icon.svg">
+<title>JN BOUTIQUE</title>
+<style>
+*{box-sizing:border-box;font-family:Arial,sans-serif}
+body{margin:0;background:#fff7ed;padding:12px 12px 92px;color:#111827}
+.top{background:#111827;color:#fff;border-radius:16px;padding:16px;display:flex;justify-content:space-between;align-items:center}
+.top b{font-size:21px;color:#fbbf24}
+.badge{background:#166534;color:#fff;padding:7px 10px;border-radius:20px;font-size:12px;font-weight:bold}
+.card{background:#fff;border-radius:16px;padding:16px;margin-top:12px;box-shadow:0 2px 10px #0000000d}
+h3{margin:0 0 12px;font-size:17px}.big{font-size:27px;font-weight:900}
+.green{color:#168544}.red{color:#dc2626}.muted{color:#6b7280}
+.row{display:flex;gap:10px}.mini{flex:1;background:#f3f4f6;border-radius:12px;padding:12px;text-align:center}
+button{border:0;border-radius:13px;padding:14px;font-size:16px;font-weight:800;cursor:pointer;width:100%;margin:4px 0}
+.btn-green{background:#168544;color:#fff}.btn-red{background:#dc2626;color:#fff}
+.btn-dark{background:#111827;color:#fff}.btn-orange{background:#ea580c;color:#fff}.btn-light{background:#e5e7eb;color:#111827}
+input,select{width:100%;padding:13px;border:2px solid #e5e7eb;border-radius:11px;font-size:16px;margin:6px 0 12px;background:white}
+label{font-weight:bold;font-size:14px;display:block}
+.nav{position:fixed;left:0;right:0;bottom:0;background:#fff;display:flex;padding:7px 4px;border-top:1px solid #e5e7eb;z-index:5}
+.nav button{background:none;font-size:11px;padding:7px 2px;margin:0;flex:1;color:#4b5563}
+.nav button.active{color:#168544;font-weight:900}
+.hidden{display:none!important}.dette,.sale,.art{background:#fff;border:1px solid #e5e7eb;border-radius:13px;padding:12px;margin:9px 0}
+.dette{background:#fef2f2;border-color:#fecaca}
+.actions{display:flex;gap:7px;margin-top:9px}.actions button{font-size:13px;padding:10px;margin:0}
+.notice{background:#fffbeb;border:1px solid #fde68a;border-radius:12px;padding:11px;font-size:13px;margin-top:10px}
+.empty{text-align:center;color:#6b7280;padding:18px 6px}
+hr{border:0;border-top:1px solid #e5e7eb;margin:18px 0}
+@media(min-width:650px){body{max-width:600px;margin:auto}.nav{left:50%;transform:translateX(-50%);max-width:600px}}
+@media print{body{max-width:none!important;padding:0!important;background:white!important}.top,.nav,button,.actions,#authGate{display:none!important}body>section:not(.hidden){display:block!important}.hidden{display:none!important}.card{box-shadow:none!important;margin:0!important;padding:5px!important}details{break-inside:avoid}}
+</style>
+</head>
+<body>
+<div id="authGate" style="position:fixed;inset:0;background:#fff7ed;z-index:1000;display:flex;align-items:center;justify-content:center;padding:22px">
+  <div class="card" style="width:100%;max-width:440px;text-align:center;padding:24px">
+    <div style="font-size:42px">🏪</div>
+    <h2 style="margin:8px 0">Bienvenue dans JN BOUTIQUE</h2>
+    <p class="muted">Connecte-toi avec ton compte Google pour retrouver les données de ta boutique en sécurité.</p>
+    <button class="btn-green" id="googleLoginBtn" onclick="signInGoogle()">🔐 Continuer avec Google</button>
+    <p id="authMessage" class="notice">Chaque boutique doit utiliser son propre compte Gmail.</p>
+  </div>
+</div>
+<header class="top"><div><b id="shopTitle">JN BOUTIQUE</b><br><small>Gestion ya boutique</small></div><div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px"><div class="badge">MALAMU ✅</div><button class="btn-light" style="width:auto;padding:6px 9px;margin:0;font-size:12px" onclick="signOutGoogle()">Déconnexion</button></div></header>
+
+<section id="page-accueil"><div class="card"><button class="btn-dark" onclick="imprimerPage()">🖨️ Imprimer</button><h3>LELO - Ventes ya lelo</h3><div class="big" id="totalJour">0 Fc</div><div class="row" style="margin-top:12px"><div class="mini"><small>NA ZUI LEO</small><b class="green" id="encaisseJour">0 Fc</b></div><div class="mini"><small>NIONGO NIONSO</small><b class="red" id="totalNiongo">0 Fc</b></div></div></div>
+<div class="card"><h3>⚡ TEKISA MBANGU</h3><button class="btn-green" onclick="show('vente')">+ TEKISA - Nouvelle vente</button><button class="btn-dark" onclick="show('catalogue')">📦 CATALOGUE - Mes articles & prix</button></div>
+<div class="card"><h3>🔴 NIONGO</h3><div id="listeNiongoAccueil"></div><button class="btn-red" onclick="show('niongo')">TALA NIONGO NIONSO →</button></div></section>
+
+<section id="page-vente" class="hidden"><div class="card"><h3 id="titreFormVente">🛒 TEKISA - Nouvelle vente</h3>
+<label>Kombo ya client</label><input id="client" placeholder="Ex: Jean"><label>Numéro du client</label><input id="numeroClient" placeholder="Ex: 09...">
+<h3>🧺 Ajouter les articles au panier</h3>
+<label>Choisir dans catalogue 📦</label><select id="produitSelect" onchange="choisirArticle()"><option value="">-- Choisir article --</option></select>
+<small class="muted">Ou écris un produit qui n'est pas dans le catalogue :</small>
+<label>Produit</label><input id="produit" placeholder="Ex: Riz 25kg">
+<label>Prix unitaire (Fc)</label><input id="prixUnit" type="number" min="0" placeholder="Ex: 40000" oninput="calc()">
+<label>Quantité</label><input id="quantite" type="number" value="1" min="1" step="1" oninput="calc()">
+<label>Sous-total (Fc)</label><input id="total" type="number" readonly style="background:#f3f4f6">
+<button class="btn-dark" type="button" onclick="ajouterAuPanier()">＋ AJOUTER AU PANIER</button>
+<div class="card" style="background:#f9fafb;box-shadow:none;padding:12px"><h3>🧺 Panier du client (<span id="nbPanier">0</span>)</h3><div id="listePanier"><div class="empty">Aucun article ajouté.</div></div><div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px"><b>TOTAL DU PANIER</b><b class="big" id="totalPanier">0 Fc</b></div></div>
+<label>Moyen de paiement</label><select id="moyenPaiement"><option value="cash">Payé Cash</option><option value="niongo">Payé NIONGO (crédit)</option><option value="mobile">Mobile Money (Airtel / Orange / M-Pesa)</option></select><label>Numéro de transaction (Mobile Money)</label><input id="transactionMobile" placeholder="Numéro de transaction (si Mobile Money)"><label>Mbongo a futi - A payé (Fc)</label><input id="paye" type="number" min="0" placeholder="Ex: 40000"><button class="btn-dark" onclick="imprimerDerniereFacture()">🖨️ Imprimer facture</button><div id="zoneFacture"></div>
+<button class="btn-green" id="saveSaleBtn" onclick="enregistrerVente()">💾 ENREGISTRER VENTE</button>
+<button class="btn-light" onclick="resetForm();show('accueil')">Annuler</button></div></section>
+
+<section id="page-catalogue" class="hidden"><div class="card"><h3>📦 CATALOGUE - Articles & Prix</h3><button class="btn-dark" onclick="imprimerPage()">🖨️ Imprimer</button><p class="muted">Ajoute toi-même tes articles. 100, 500, même plus. Après, dans TEKISA tu choisis l'article et le prix se met tout seul.</p>
+<label>Kombo ya article</label><input id="nomArticle" placeholder="Ex: Riz 25kg, Huile Simba 10L">
+<label>Prix (Fc)</label><input id="prixArticle" type="number" min="1" placeholder="Ex: 40000">
+<button class="btn-green" onclick="ajouterArticle()">+ AJOUTER ARTICLE</button></div>
+<div class="card"><h3>📋 Liste ya catalogue (<span id="nbCatalogue">0</span>)</h3><input id="rechercheCatalogue" placeholder="🔍 Luka article..." oninput="majCatalogue()"><div id="listeCatalogue"></div></div></section>
+
+<section id="page-niongo" class="hidden"><div class="card"><h3>🔴 NIONGO - Dettes</h3><button class="btn-dark" onclick="imprimerPage()">🖨️ Imprimer</button><div id="listeNiongo"></div></div></section>
+<section id="page-histo" class="hidden"><div class="card"><h3>📋 HISTO - Historique</h3><label>🔎 Recherche (date, client, article, facture)</label><input id="rechercheHisto" placeholder="Ex: 10 décembre, Adolo, Savon, 0012" oninput="majHisto()"><button class="btn-dark" onclick="imprimerPage()">🖨️ Imprimer</button><div id="listeHisto"></div></div></section>
+<section id="page-caisse" class="hidden"><div class="card"><h3>💰 CAISSE</h3><button class="btn-dark" onclick="imprimerPage()">🖨️ Imprimer</button><div class="row"><div class="mini"><small>TOTAL ENTRÉES</small><b class="green" id="caisseEntrees">0 Fc</b></div><div class="mini"><small>TOTAL SORTIES</small><b class="red" id="caisseSorties">0 Fc</b></div></div><div class="mini" style="margin-top:10px"><small>SOLDE RÉEL</small><div class="big" id="caisseSolde">0 Fc</div></div><div id="caissePeriodes"></div></div><div class="card"><h3>➖ Sorties de caisse</h3><button class="btn-red" onclick="ajouterSortie()">＋ Ajouter une sortie</button><div id="listeSorties"></div></div><div class="card"><h3>📥 Entrées automatiques</h3><p class="muted">Entrées issues des ventes cash et paiements cash des dettes. Aucune entrée manuelle.</p><div id="listeEntrees"></div></div></section>
+<section id="page-admin" class="hidden"><div class="card"><h3>👑 ADMINISTRATEUR JN</h3><button class="btn-dark" onclick="imprimerPage()">🖨️ Imprimer</button><p class="muted">Vue de contrôle en lecture seule des boutiques enregistrées dans Supabase.</p><button class="btn-dark" onclick="chargerBoutiquesAdmin()">Actualiser les boutiques</button><div id="listeBoutiquesAdmin" class="muted" style="margin-top:12px">Chargement non effectué.</div></div></section>
+<section id="page-param" class="hidden"><div class="card"><h3>🔐 SÉCURITÉ - Code du patron</h3><button class="btn-dark" onclick="imprimerPage()">🖨️ Imprimer</button><p class="muted">Crée un code à 4 chiffres. Il sera demandé pour les modifications et suppressions sensibles.</p><div id="etatCodePatron" class="notice"></div><label>Nouveau code à 4 chiffres</label><input id="nouveauPin" inputmode="numeric" maxlength="4" placeholder="••••"><button class="btn-green" onclick="configurerPin()">Créer / Changer le code</button><button class="btn-light" onclick="reinitialiserPinAvecGmail()">Code oublié ? Réinitialiser avec Gmail</button></div><div class="card"><h3>⚙️ PARAMÈTRE - Boutique</h3><label>Kombo ya boutique</label><input id="nomBoutique" maxlength="45" placeholder="JN BOUTIQUE"><button class="btn-green" onclick="sauverNomBoutique()">ENREGISTRER</button><hr><h3>💾 SAUVEGARDE</h3><button class="btn-orange" onclick="exporter()">📤 SAUVEGARDER - Télécharger</button><label>Récupérer une sauvegarde JSON</label><input type="file" id="fichierImport" accept=".json,application/json"><button class="btn-dark" onclick="importer()">📥 RÉCUPÉRER MES DONNÉES</button></div>
+<div class="card"><h3>🔑 ABONNEMENT JN BOUTIQUE</h3><p id="etatAbonnement" class="notice">Essai gratuit : 3 jours. Après, abonnement : 20 000 FC / mois.</p></div>
+<div class="card"><h3>☁️ SYNCHRONISATION</h3><p class="muted">Les ventes sont conservées sur ce téléphone et envoyées à Supabase lorsque la connexion et les autorisations sont correctes. Vérifie le statut après chaque synchronisation.</p><button class="btn-light" onclick="syncManuelle()">Synchroniser maintenant</button><p id="syncEtat" class="muted"></p></div></section>
+
+<div id="ecranBlocage" class="hidden" style="position:fixed;inset:0;background:#fff7ed;z-index:20;padding:22px;overflow:auto"><div class="card" style="max-width:480px;margin:35px auto"><h3>🔒 ABONNEMENT TERMINÉ</h3><p>Les 3 jours d'essai sont terminés. Payer 20 000 FC pour continuer.</p><label>Code d'activation</label><input id="codeActivation" placeholder="Tia code awa"><button class="btn-green" onclick="activerAbonnement()">ACTIVER MON APPLICATION</button></div></div>
+
+<nav class="nav"><button class="active" id="nav-accueil" onclick="show('accueil')">🏠<br>NDAKU</button><button id="nav-vente" onclick="show('vente')">🛒<br>TEKISA</button><button id="nav-catalogue" onclick="show('catalogue')">📦<br>CATALOGUE</button><button id="nav-niongo" onclick="show('niongo')">🔴<br>NIONGO</button><button id="nav-histo" onclick="show('histo')">📋<br>HISTO</button><button id="nav-caisse" onclick="show('caisse')">💰<br>CAISSE</button><button id="nav-param" onclick="show('param')">⚙️<br>PLUS</button><button id="nav-admin" class="hidden" onclick="show('admin')">👑<br>ADMIN</button></nav>
+
+<!-- Supabase est facultatif : l'application locale continue même sans Internet. -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" onerror="console.warn('Supabase indisponible : mode local.')"></script>
+<script>
+'use strict';
+const SUPABASE_URL="https://gzksobavjdpdtnuxweaj.supabase.co";
+const SUPABASE_KEY="sb_publishable_FdpkdOnWrSW30KFLpQYNuA_gY0Dj_wH";
+const ADMIN_EMAIL='abigaelnsimba3@gmail.com';
+const ADMIN_USER_ID='6186e1c5-9fcc-4ad1-b5b6-44c238beaf9a';
+let supabaseClient=null;
+try{if(window.supabase?.createClient)supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);}catch(e){console.warn(e);}
+let DEVICE_ID=null;
+let CLOUD_USER_ID=null;
+let cloudAuthPromise=null;
+let activeAuthUserId=null;
+let currentUserEmail='';
+let isAdmin=false;
+let STORAGE_KEY='',TRIAL_KEY='',SUB_KEY='',CATALOG_KEY='',SHOP_KEY='';
+let ventes=[],catalogue=[],editId=null;
+function setUserStorage(user){
+  const uid=user.id;
+  CLOUD_USER_ID=uid;
+  DEVICE_ID='JN-'+uid;
+  currentUserEmail=String(user.email||'').toLowerCase();
+  isAdmin=(uid===ADMIN_USER_ID && currentUserEmail===ADMIN_EMAIL);
+  STORAGE_KEY='jn_boutique_ventes_v2_'+uid;
+  CATALOG_KEY='jn_boutique_catalogue_v1_'+uid;
+  TRIAL_KEY='jn_boutique_trial_start_'+uid;
+  SUB_KEY='jn_boutique_subscription_until_'+uid;
+  SHOP_KEY='jn_boutique_nom_'+uid;
+  // Migration locale réservée au compte administrateur : aucun client ne récupère
+  // les anciennes données communes du navigateur d'un autre compte.
+  if(isAdmin && !localStorage.getItem(STORAGE_KEY)){
+    const old=localStorage.getItem('jn_boutique_ventes_v2')||localStorage.getItem('jn_ventes');
+    if(old){localStorage.setItem(STORAGE_KEY,old);}
+  }
+  if(isAdmin && !localStorage.getItem(CATALOG_KEY)){
+    const oldCatalogue=localStorage.getItem('jn_boutique_catalogue_v1');
+    if(oldCatalogue)localStorage.setItem(CATALOG_KEY,oldCatalogue);
+  }
+  const adminNav=document.getElementById('nav-admin');
+  if(adminNav)adminNav.classList.toggle('hidden',!isAdmin);
+  const adminPage=document.getElementById('page-admin');
+  if(adminPage && !isAdmin)adminPage.classList.add('hidden');
+}
+
+function showAuthMessage(message){const el=document.getElementById('authMessage');if(el)el.textContent=message;}
+function showAuthGate(message){const gate=document.getElementById('authGate');if(gate)gate.style.display='flex';if(message)showAuthMessage(message);}
+function hideAuthGate(){const gate=document.getElementById('authGate');if(gate)gate.style.display='none';}
+async function signInGoogle(){
+  if(!supabaseClient){showAuthMessage('Connexion impossible : la bibliothèque Supabase ne s’est pas chargée. Vérifie Internet puis actualise.');return;}
+  const btn=document.getElementById('googleLoginBtn');if(btn){btn.disabled=true;btn.textContent='Ouverture de Google...';}
+  const {error}=await supabaseClient.auth.signInWithOAuth({provider:'google',options:{redirectTo:'https://abigaelnsimba3-byte.github.io/jn-boutique/'}});
+  if(error){showAuthMessage('Erreur Google : '+error.message);if(btn){btn.disabled=false;btn.textContent='🔐 Continuer avec Google';}}
+}
+async function signOutGoogle(){if(!supabaseClient)return;const {error}=await supabaseClient.auth.signOut();if(error)alert('Déconnexion impossible : '+error.message);}
+async function ensureCloudUser(){
+  if(!supabaseClient)throw new Error('Supabase ne s’est pas chargé.');
+  if(CLOUD_USER_ID)return CLOUD_USER_ID;
+  if(cloudAuthPromise)return cloudAuthPromise;
+  cloudAuthPromise=(async()=>{
+    const {data,error}=await supabaseClient.auth.getSession();
+    if(error)throw error;
+    if(!data.session?.user?.id)throw new Error('Connecte-toi avec Google avant la synchronisation.');
+    setUserStorage(data.session.user);
+    return CLOUD_USER_ID;
+  })();
+  try{return await cloudAuthPromise;}finally{cloudAuthPromise=null;}
+}
+async function ouvrirApplication(user){
+  if(!user?.id||activeAuthUserId===user.id)return;
+  activeAuthUserId=user.id;
+  setUserStorage(user);
+  hideAuthGate();
+  showAuthMessage('Compte Google connecté.');
+  setSync('Chargement des données de ta boutique...');
+  const result=await loadFromCloud();
+  if(result==='error'){setSync('Connexion cloud impossible : aucune synchronisation effectuée. Vérifie les paramètres Supabase.');return;}
+  charger();chargerCatalogue();appliquerNom();maj();verifierAbonnement();
+  if(result==='empty')await saveToCloud();
+}
+function fermerApplication(){
+  activeAuthUserId=null;CLOUD_USER_ID=null;DEVICE_ID=null;currentUserEmail='';isAdmin=false;STORAGE_KEY='';CATALOG_KEY='';SHOP_KEY='';TRIAL_KEY='';SUB_KEY='';ventes=[];catalogue=[];panier=[];
+  const blocker=document.getElementById('ecranBlocage');if(blocker)blocker.classList.add('hidden');
+  showAuthGate('Tu es déconnecté. Reconnecte-toi avec ton compte Google.');
+}
+async function initialiserConnexion(){
+  if(!supabaseClient){showAuthGate('Supabase ne s’est pas chargé. Vérifie Internet puis actualise la page.');return;}
+  supabaseClient.auth.onAuthStateChange((event,session)=>{
+    if(event==='SIGNED_IN'&&session?.user)window.setTimeout(()=>ouvrirApplication(session.user),0);
+    if(event==='SIGNED_OUT')fermerApplication();
+  });
+  const {data,error}=await supabaseClient.auth.getSession();
+  if(error){showAuthGate('Erreur de session : '+error.message);return;}
+  if(data.session?.user)await ouvrirApplication(data.session.user);
+  else showAuthGate('Connecte-toi avec ton compte Google pour commencer.');
+}
+
+function todayKey(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function dateKeyFrom(value){if(!value)return todayKey();const d=(typeof parseDateFlexible==='function'?parseDateFlexible(value):new Date(value));return !d||Number.isNaN(d.getTime())?todayKey():d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function money(n){return (Number(n)||0).toLocaleString('fr-FR')+' Fc';}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function localHasData(){
+  try{return (JSON.parse(localStorage.getItem(STORAGE_KEY)||'[]').length>0)||(JSON.parse(localStorage.getItem(CATALOG_KEY)||'[]').length>0);}catch(e){return false;}
+}
+async function saveToCloud(){
+  if(!supabaseClient){setSync('Mode local : librairie Supabase non chargée.');return false;}
+  try{
+    const ownerId=await ensureCloudUser();
+    const ventesCloud=JSON.parse(localStorage.getItem(STORAGE_KEY)||'[]');
+    const catalogueCloud=JSON.parse(localStorage.getItem(CATALOG_KEY)||'[]');
+    const payload={id:DEVICE_ID,owner_id:ownerId,data:{ventes:ventesCloud,catalogue:catalogueCloud,boutique:localStorage.getItem(SHOP_KEY)||'JN BOUTIQUE',owner_email:currentUserEmail,saved_at:new Date().toISOString(),sortiesCaisse:JSON.parse(localStorage.getItem('jn_sorties_'+ownerId)||'[]'),pinHash:localStorage.getItem('jn_pin_'+ownerId)||''}};
+    const {error}=await supabaseClient.from('app_data').upsert(payload,{onConflict:'id'});
+    if(error) throw error;
+    setSync('Sauvegarde Supabase réussie. ☁️');
+    return true;
+  }catch(e){
+    const message=String(e?.message||e||'Erreur inconnue');
+    if(message.toLowerCase().includes('anonymous')||message.toLowerCase().includes('disabled')){
+      setSync('Active les connexions anonymes dans Supabase > Authentification > Providers. Les données restent sur le téléphone.');
+    }else{
+      setSync('Cloud non prêt : '+message.slice(0,115)+'. Données gardées sur le téléphone.');
+    }
+    console.warn('Sauvegarde cloud:',e);
+    return false;
+  }
+}
+async function loadFromCloud(){
+  if(!supabaseClient){setSync('Supabase non chargé : connexion cloud indisponible.');return 'error';}
+  try{
+    const ownerId=await ensureCloudUser();
+    const {data,error}=await supabaseClient.from('app_data').select('data').eq('id',DEVICE_ID).eq('owner_id',ownerId).maybeSingle();
+    if(error)throw error;
+    if(data?.data){
+      const cloud=data.data;
+      // La copie cloud est la référence au démarrage : elle évite qu'un ancien cache
+      // local écrase silencieusement les ventes déjà sauvegardées sur Supabase.
+      const cloudVentes=Array.isArray(cloud.ventes)?cloud.ventes:[];
+      const localVentes=JSON.parse(localStorage.getItem(STORAGE_KEY)||'[]');
+      const byId=new Map();
+      cloudVentes.forEach(v=>byId.set(String(v.id||JSON.stringify(v)),v));
+      // Les ventes locales absentes du cloud sont conservées au lieu d'être effacées.
+      (Array.isArray(localVentes)?localVentes:[]).forEach(v=>{const k=String(v.id||JSON.stringify(v));if(!byId.has(k))byId.set(k,v);});
+      localStorage.setItem(STORAGE_KEY,JSON.stringify(Array.from(byId.values())));
+      const cloudCatalogue=Array.isArray(cloud.catalogue)?cloud.catalogue:[];
+      const localCatalogue=JSON.parse(localStorage.getItem(CATALOG_KEY)||'[]');
+      const articles=new Map();
+      cloudCatalogue.forEach(a=>articles.set(String(a.id||a.nom),a));
+      (Array.isArray(localCatalogue)?localCatalogue:[]).forEach(a=>{const k=String(a.id||a.nom);if(!articles.has(k))articles.set(k,a);});
+      localStorage.setItem(CATALOG_KEY,JSON.stringify(Array.from(articles.values())));
+      if(cloud.boutique)localStorage.setItem(SHOP_KEY,String(cloud.boutique));if(Array.isArray(cloud.sortiesCaisse))localStorage.setItem('jn_sorties_'+ownerId,JSON.stringify(cloud.sortiesCaisse));if(cloud.pinHash)localStorage.setItem('jn_pin_'+ownerId,String(cloud.pinHash));
+      setSync('Données cloud récupérées. Les éléments locaux nouveaux ont été conservés. ☁️');
+      return 'loaded';
+    }
+    setSync('Aucune sauvegarde cloud pour ce compte : première sauvegarde.');
+    return 'empty';
+  }catch(e){
+    const message=String(e?.message||e||'Erreur inconnue');
+    setSync('Lecture Supabase impossible : '+message.slice(0,150));
+    console.warn('Chargement cloud:',e);
+    return 'error';
+  }
+}
+
+function setSync(msg){const el=document.getElementById('syncEtat');if(el)el.textContent=msg;}
+async function syncManuelle(){setSync('Connexion à Supabase...');const result=await loadFromCloud();if(result==='error')return;charger();chargerCatalogue();appliquerNom();maj();const ok=await saveToCloud();if(ok)setSync(result==='loaded'?'Données cloud récupérées et vérifiées. ☁️':'Première sauvegarde envoyée sur Supabase. ☁️');}
+function sauvegarderSilencieux(){localStorage.setItem(STORAGE_KEY,JSON.stringify(ventes));}
+function sauvegarder(){sauvegarderSilencieux();saveToCloud();}
+function charger(){try{const saved=localStorage.getItem(STORAGE_KEY);ventes=JSON.parse(saved||'[]');if(!Array.isArray(ventes))ventes=[];ventes=ventes.map((v,i)=>{const total=Math.max(0,Number(v.total??v.montant)||0),paye=Math.min(total,Math.max(0,Number(v.paye??v.montant)||0));return {...v,id:v.id||('V'+Date.now()+i),client:String(v.client||'Client'),produit:String(v.produit||'Produit'),total,paye,reste:Math.max(0,total-paye),date:v.date||new Date().toLocaleString('fr-FR'),jour:v.jour||dateKeyFrom(v.date),paiements:Array.isArray(v.paiements)?v.paiements:[]};});sauvegarderSilencieux();}catch(e){ventes=[];}}
+function chargerCatalogue(){try{catalogue=JSON.parse(localStorage.getItem(CATALOG_KEY)||'[]');if(!Array.isArray(catalogue))catalogue=[];}catch(e){catalogue=[];}majCatalogue();}
+function sauvegarderCatalogue(){localStorage.setItem(CATALOG_KEY,JSON.stringify(catalogue));saveToCloud();majCatalogue();}
+let editArticleId=null;
+async function ajouterArticle(){
+  const nom=document.getElementById('nomArticle').value.trim(),prix=Number(document.getElementById('prixArticle').value);
+  if(!nom){alert('Tia kombo ya article.');return;}
+  if(!Number.isFinite(prix)||prix<=0){alert('Tia prix correct.');return;}
+  if(editArticleId){
+    const a=catalogue.find(x=>x.id===editArticleId);if(!a)return;
+    a.nom=nom;a.prix=prix;editArticleId=null;
+    document.querySelector('#page-catalogue .btn-green').textContent='+ AJOUTER ARTICLE';
+    sauvegarderCatalogue();document.getElementById('nomArticle').value='';document.getElementById('prixArticle').value='';
+    alert('Article modifié.');return;
+  }
+  if(!await demanderPin())return;
+  catalogue.push({id:'A'+Date.now(),nom,prix});catalogue.sort((a,b)=>a.nom.localeCompare(b.nom));sauvegarderCatalogue();
+  document.getElementById('nomArticle').value='';document.getElementById('prixArticle').value='';alert('Article ebombami ! '+nom+' - '+money(prix));
+}
+function supprimerArticle(id){if(!confirm('Effacer cet article du catalogue ?'))return;catalogue=catalogue.filter(x=>x.id!==id);sauvegarderCatalogue();}
+function majCatalogue(){const q=(document.getElementById('rechercheCatalogue')?.value||'').toLowerCase(),list=document.getElementById('listeCatalogue'),sel=document.getElementById('produitSelect');if(document.getElementById('nbCatalogue'))document.getElementById('nbCatalogue').textContent=catalogue.length;if(list)list.innerHTML=catalogue.filter(a=>a.nom.toLowerCase().includes(q)).map(a=>'<div class="art"><b>'+esc(a.nom)+'</b><br>'+money(a.prix)+'<div class="actions"><button class="btn-red" onclick="supprimerArticle('+JSON.stringify(a.id).replace(/"/g,'&quot;')+')">Supprimer</button></div></div>').join('')||'<div class="empty">Catalogue vide. Ajoute un article.</div>';if(sel){const old=sel.value;sel.innerHTML='<option value="">-- Choisir article --</option>'+catalogue.map(a=>'<option value="'+esc(a.id)+'">'+esc(a.nom)+' - '+money(a.prix)+'</option>').join('');if(catalogue.some(a=>a.id===old))sel.value=old;}}
+function choisirArticle(){const a=catalogue.find(x=>x.id===document.getElementById('produitSelect').value);if(!a)return;document.getElementById('produit').value=a.nom;document.getElementById('prixUnit').value=a.prix;calc();}
+let panier=[];
+function calc(){const p=Math.max(0,Number(document.getElementById('prixUnit').value)||0),q=Math.max(1,Number(document.getElementById('quantite').value)||1);document.getElementById('total').value=p*q;}
+function totalDuPanier(){return panier.reduce((s,x)=>s+x.prix*x.quantite,0);}
+function afficherPanier(){const zone=document.getElementById('listePanier');if(!zone)return;document.getElementById('nbPanier').textContent=panier.length;document.getElementById('totalPanier').textContent=money(totalDuPanier());zone.innerHTML=panier.map((x,i)=>'<div class="art"><b>'+esc(x.nom)+'</b><br>'+x.quantite+' × '+money(x.prix)+' = <b>'+money(x.prix*x.quantite)+'</b><div class="actions"><button class="btn-red" onclick="retirerDuPanier('+i+')">Retirer</button></div></div>').join('')||'<div class="empty">Aucun article ajouté.</div>';}
+function ajouterAuPanier(){const nom=document.getElementById('produit').value.trim(),prix=Number(document.getElementById('prixUnit').value),quantite=Number(document.getElementById('quantite').value);if(!nom){alert('Choisis ou écris un produit.');return;}if(!Number.isFinite(prix)||prix<=0||!Number.isInteger(quantite)||quantite<1){alert('Vérifie le prix et la quantité.');return;}panier.push({nom,prix,quantite});document.getElementById('produit').value='';document.getElementById('prixUnit').value='';document.getElementById('quantite').value=1;document.getElementById('produitSelect').value='';calc();afficherPanier();}
+function retirerDuPanier(i){panier.splice(i,1);afficherPanier();}
+function convertirAncienneVente(v){if(Array.isArray(v.articles)&&v.articles.length)return v.articles;return [{nom:v.produit||'Produit',prix:Number(v.total)||0,quantite:1}];}
+function resetForm(){editId=null;panier=[];['client','numeroClient','produit','prixUnit','paye','transactionMobile'].forEach(id=>document.getElementById(id).value='');document.getElementById('produitSelect').value='';document.getElementById('quantite').value=1;calc();afficherPanier();document.getElementById('titreFormVente').textContent='🛒 TEKISA - Nouvelle vente';document.getElementById('saveSaleBtn').textContent='💾 ENREGISTRER VENTE';}
+function calc(){const p=Math.max(0,Number(document.getElementById('prixUnit').value)||0),q=Math.max(1,Number(document.getElementById('quantite').value)||1);document.getElementById('total').value=p*q;}
+
+function show(page){if(page==='admin'&&!isAdmin){alert('Accès réservé à l’administrateur.');return;}if(document.getElementById('ecranBlocage')&&!document.getElementById('ecranBlocage').classList.contains('hidden'))return;document.querySelectorAll('body > section').forEach(x=>x.classList.add('hidden'));const target=document.getElementById('page-'+page);if(target)target.classList.remove('hidden');document.querySelectorAll('.nav button').forEach(x=>x.classList.remove('active'));document.getElementById('nav-'+page)?.classList.add('active');if(page==='catalogue')majCatalogue();if(page==='param')appliquerNom();if(page==='admin')chargerBoutiquesAdmin();}
+function enregistrerVente(){const client=document.getElementById('client').value.trim(),total=totalDuPanier(),paye=Number(document.getElementById('paye').value)||0;if(!client){alert('Tia kombo ya client.');return;}if(!panier.length||total<=0){alert('Ajoute au moins un article dans le panier.');return;}if(paye<0||paye>total){alert('Montant payé incorrect.');return;}const articles=panier.map(x=>({...x})),resume=articles.map(x=>x.nom+(x.quantite>1?' x'+x.quantite:'')).join(', ');if(editId){const v=ventes.find(x=>x.id===editId);if(v){const dejaPaye=v.paiements||[];if(paye<v.paye){if(!confirm('Le montant payé est inférieur aux paiements déjà enregistrés. Remplacer le suivi des paiements ?'))return;v.paiements=paye>0?[{montant:paye,date:new Date().toLocaleString('fr-FR'),jour:todayKey(),note:'Paiement corrigé'}]:[];}else if(paye>v.paye){v.paiements=dejaPaye.concat([{montant:paye-v.paye,date:new Date().toLocaleString('fr-FR'),jour:todayKey(),note:'Complément lors de modification'}]);}v.client=client;v.numeroClient=document.getElementById('numeroClient').value.trim();v.articles=articles;v.produit=resume;v.total=total;v.paye=paye;v.reste=total-paye;}}else{const now=new Date().toLocaleString('fr-FR');ventes.unshift({id:'V'+Date.now(),client,numeroClient:document.getElementById('numeroClient').value.trim(),articles,produit:resume,total,paye,reste:total-paye,date:now,jour:todayKey(),paiements:paye>0?[{montant:paye,date:now,jour:todayKey(),note:'Paiement initial'}]:[]});}sauvegarder();maj();resetForm();show('accueil');alert('Vente enregistrée ! Malamu ✅');}
+function maj(){const auj=todayKey(),vJour=ventes.filter(v=>v.jour===auj),totJour=vJour.reduce((s,v)=>s+v.total,0),encJour=ventes.reduce((s,v)=>s+(Array.isArray(v.paiements)&&v.paiements.length?v.paiements.filter(p=>(p.jour||dateKeyFrom(p.date))===auj).reduce((a,p)=>a+(Number(p.montant)||0),0):(v.jour===auj?(Number(v.paye)||0):0)),0),totNiongo=ventes.reduce((s,v)=>s+v.reste,0);document.getElementById('totalJour').textContent=money(totJour);document.getElementById('encaisseJour').textContent=money(encJour);document.getElementById('totalNiongo').textContent=money(totNiongo);const dettes=ventes.filter(v=>v.reste>0);document.getElementById('listeNiongoAccueil').innerHTML=dettes.slice(0,3).map(v=>'<div class="dette"><b>'+esc(v.client)+'</b> - '+esc(v.produit)+'<br>Reste: <b class="red">'+money(v.reste)+'</b></div>').join('')||'<div class="empty">Aucune dette. Malamu !</div>';document.getElementById('listeNiongo').innerHTML=dettes.map(v=>'<div class="dette"><b>'+esc(v.client)+'</b> - '+esc(v.produit)+' - '+esc(v.date)+'<br>Total: '+money(v.total)+' | Payé: '+money(v.paye)+' | <b class="red">Reste: '+money(v.reste)+'</b><div class="actions"><button class="btn-green" onclick="ajouterPaiement('+JSON.stringify(v.id).replace(/"/g,'&quot;')+')">+ Paiement</button><button class="btn-dark" onclick="voirPaiements('+JSON.stringify(v.id).replace(/"/g,'&quot;')+')">Paiements</button></div></div>').join('')||'<div class="empty">Aucune dette.</div>';document.getElementById('listeHisto').innerHTML=ventes.map(v=>'<div class="sale"><b>'+esc(v.client)+'</b><br>'+esc(v.produit)+'<br>'+esc(v.date)+'<br>Total: '+money(v.total)+' | Payé: '+money(v.paye)+' | Reste: '+money(v.reste)+'<div class="actions"><button class="btn-light" onclick="modifierVente('+JSON.stringify(v.id).replace(/"/g,'&quot;')+')">Modifier</button><button class="btn-red" onclick="supprimerVente('+JSON.stringify(v.id).replace(/"/g,'&quot;')+')">Annuler</button></div></div>').join('')||'<div class="empty">Aucune vente.</div>';}
+function modifierVente(id){const v=ventes.find(x=>x.id===id);if(!v)return;editId=id;document.getElementById('client').value=v.client;document.getElementById('numeroClient').value=v.numeroClient||'';panier=convertirAncienneVente(v).map(x=>({nom:String(x.nom||x.produit||'Produit'),prix:Number(x.prix)||0,quantite:Number(x.quantite)||1}));document.getElementById('paye').value=v.paye;document.getElementById('titreFormVente').textContent='✏️ MODIFIER VENTE';document.getElementById('saveSaleBtn').textContent='💾 ENREGISTRER MODIFICATION';afficherPanier();show('vente');}
+function supprimerVente(id){const v=ventes.find(x=>x.id===id);if(!v)return;if(!confirm('Annuler la vente de '+v.client+' ?'))return;ventes=ventes.filter(x=>x.id!==id);sauvegarder();maj();}
+function ajouterPaiement(id){const v=ventes.find(x=>x.id===id);if(!v||v.reste<=0)return;const saisie=prompt('Mbongo nini a futi lelo ?',String(v.reste));if(saisie===null)return;const m=Number(saisie);if(!Number.isFinite(m)||m<=0||m>v.reste){alert('Montant incorrect.');return;}v.paye+=m;v.reste=v.total-v.paye;v.paiements=v.paiements||[];v.paiements.push({montant:m,date:new Date().toLocaleString('fr-FR'),jour:todayKey(),note:'Paiement dette'});sauvegarder();maj();alert(v.reste===0?'Niongo esili ! Merci !':'Paiement enregistré. A tikali '+money(v.reste)+'.');}
+function voirPaiements(id){const v=ventes.find(x=>x.id===id);if(!v)return;const d=(v.paiements||[]).map(p=>'- '+p.date+' : '+money(p.montant)).join('\n');alert('PAIEMENTS - '+v.client+'\n\n'+(d||'Aucun détail.')+'\n\nTotal payé : '+money(v.paye)+'\nReste : '+money(v.reste));}
+function exporter(){const data={application:'JN BOUTIQUE',version:4,exporteLe:new Date().toISOString(),ventes,catalogue};const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='JN_BOUTIQUE_sauvegarde_'+todayKey()+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+function importer(){const file=document.getElementById('fichierImport').files[0];if(!file){alert('Choisis un fichier.');return;}const r=new FileReader();r.onload=()=>{try{const p=JSON.parse(r.result),arr=Array.isArray(p)?p:p.ventes;if(!Array.isArray(arr))throw new Error('Format');if(!confirm('Remplacer les ventes actuelles par '+arr.length+' ventes ?'))return;ventes=arr.map((v,i)=>{const total=Math.max(0,Number(v.total??v.montant)||0),paye=Math.min(total,Math.max(0,Number(v.paye??v.montant)||0));return {...v,id:v.id||('I'+Date.now()+i),total,paye,reste:total-paye,jour:v.jour||dateKeyFrom(v.date),paiements:Array.isArray(v.paiements)?v.paiements:[]};});if(p.catalogue&&Array.isArray(p.catalogue)){catalogue=p.catalogue;sauvegarderCatalogue();}sauvegarder();maj();alert('Sauvegarde récupérée. Malamu !');show('accueil');}catch(e){alert('Fichier non valide.');}};r.readAsText(file);}
+function sauverNomBoutique(){const nom=document.getElementById('nomBoutique').value.trim();if(!nom){alert('Tia kombo ya boutique.');return;}localStorage.setItem(SHOP_KEY,nom);appliquerNom();saveToCloud();alert('Kombo ebombami !');}
+function appliquerNom(){const nom=localStorage.getItem(SHOP_KEY)||'JN BOUTIQUE';document.getElementById('shopTitle').textContent=nom;document.getElementById('nomBoutique').value=nom;}
+function verifierAbonnement(){let debut=Number(localStorage.getItem(TRIAL_KEY));if(!debut){debut=Date.now();localStorage.setItem(TRIAL_KEY,String(debut));}const fin=Number(localStorage.getItem(SUB_KEY)||0),maintenant=Date.now(),essaiFin=debut+3*24*60*60*1000,actif=fin>maintenant||maintenant<essaiFin,jours=Math.max(0,Math.ceil((essaiFin-maintenant)/(24*60*60*1000))),etat=document.getElementById('etatAbonnement');if(etat)etat.textContent=fin>maintenant?'Abonnement actif jusqu’au '+new Date(fin).toLocaleDateString('fr-FR'):(actif?'Essai gratuit : '+jours+' jour(s) restant(s). Après : 20 000 FC / mois.':'Essai terminé. Abonnement : 20 000 FC / mois.');document.getElementById('ecranBlocage').classList.toggle('hidden',actif);document.querySelectorAll('body > section, body > nav').forEach(x=>x.classList.toggle('hidden',!actif));}
+function activerAbonnement(){const key=document.getElementById('codeActivation').value.trim().toUpperCase(),parts=key.split('-');if(parts.length!==3||parts[0]!=='JN'){alert('Clé ya lokuta.');return;}const dateStr=parts[1],code=parts[2],attendu=String((parseInt(dateStr)*3+1111)%10000).padStart(4,'0');if(code!==attendu){alert('Clé ya lokuta.');return;}const an=dateStr.substring(0,4),mo=dateStr.substring(4,6),jo=dateStr.substring(6,8),expDate=new Date(an,mo-1,jo);if(!/^\d{8}$/.test(dateStr)||Number.isNaN(expDate.getTime())||expDate<new Date()){alert('Cette clé est déjà expirée ou invalide.');return;}localStorage.setItem(SUB_KEY,String(expDate.getTime()));alert("Bravo ! Activé jusqu'au "+jo+"/"+mo+"/"+an);verifierAbonnement();}
+async function chargerBoutiquesAdmin(){
+  const zone=document.getElementById('listeBoutiquesAdmin');
+  if(!isAdmin){if(zone)zone.textContent='Accès réservé à l’administrateur.';return;}
+  if(!zone)return;
+  zone.textContent='Chargement des boutiques...';
+  try{
+    const {data,error}=await supabaseClient.from('app_data').select('owner_id,data').order('owner_id');
+    if(error)throw error;
+    if(!data?.length){zone.innerHTML='<div class="empty">Aucune boutique enregistrée.</div>';return;}
+    zone.innerHTML=data.map(row=>{
+      const d=row.data||{},nb=Array.isArray(d.ventes)?d.ventes.length:0,total=(d.ventes||[]).reduce((a,v)=>a+(Number(v.total)||0),0);
+      return '<div class="art"><b>'+esc(d.boutique||'JN BOUTIQUE')+'</b><br><small>'+esc(d.owner_email||'Email non renseigné')+'</small><br><small>ID compte : '+esc(row.owner_id)+'</small><br>Ventes enregistrées : <b>'+nb+'</b><br>Montant cumulé : <b>'+money(total)+'</b><br><small>Dernière sauvegarde : '+esc(d.saved_at||'Inconnue')+'</small></div>';
+    }).join('');
+  }catch(e){zone.textContent='Impossible de charger les boutiques : '+String(e.message||e);}
+}
+
+
+// ===== Extensions : CAISSE, sécurité, HISTO et ticket 58 mm =====
+let derniereFacture=null;
+function ownerKey(prefix){return prefix+'_'+(CLOUD_USER_ID||'local');}
+function sortiesCaisse(){try{return JSON.parse(localStorage.getItem(ownerKey('jn_sorties'))||'[]');}catch(e){return [];}}
+function sauverSorties(arr){localStorage.setItem(ownerKey('jn_sorties'),JSON.stringify(arr));saveToCloud();}
+async function hashPin(pin){const d=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(pin));return Array.from(new Uint8Array(d)).map(x=>x.toString(16).padStart(2,'0')).join('');}
+function actualiserEtatPin(){const e=document.getElementById('etatCodePatron');if(e)e.textContent=localStorage.getItem(ownerKey('jn_pin'))?'Code patron configuré.':'Aucun code configuré.';}
+async function configurerPin(){const pin=(document.getElementById('nouveauPin').value||'').trim();if(!/^\d{4}$/.test(pin)){alert('Le code doit contenir exactement 4 chiffres.');return;}const old=localStorage.getItem(ownerKey('jn_pin'));if(old){const a=prompt('Entre le code actuel du patron :');if(a===null)return;if(await hashPin(a)!==old){alert('Entre le code du patron pour continuer');return;}}localStorage.setItem(ownerKey('jn_pin'),await hashPin(pin));document.getElementById('nouveauPin').value='';actualiserEtatPin();saveToCloud();alert('Code enregistré.');}
+async function demanderPin(){const saved=localStorage.getItem(ownerKey('jn_pin'));if(!saved){alert('Configure d’abord le code du patron dans PARAMÈTRE → Sécurité.');show('param');return false;}const p=prompt('Entre le code du patron pour continuer');if(p===null)return false;if(await hashPin(p)!==saved){alert('Entre le code du patron pour continuer');return false;}return true;}
+async function reinitialiserPinAvecGmail(){if(!CLOUD_USER_ID||!currentUserEmail){alert('Connecte-toi avec le Gmail de la boutique.');return;}const e=prompt('Confirme le Gmail connecté :');if(e===null)return;if(e.trim().toLowerCase()!==currentUserEmail){alert('Gmail incorrect.');return;}const p=prompt('Nouveau code à 4 chiffres :');if(p===null)return;if(!/^\d{4}$/.test(p)){alert('Code invalide.');return;}localStorage.setItem(ownerKey('jn_pin'),await hashPin(p));actualiserEtatPin();saveToCloud();alert('Code réinitialisé.');}
+function parseDateFlexible(value){
+  if(value instanceof Date)return isNaN(value.getTime())?null:value;
+  if(value===null||value===undefined||value==='')return null;
+  const raw=String(value).trim();if(!raw)return null;
+  let m=raw.match(/^(\d{4})-(\d{1,2})-(\d{1,2})(?:[T\s].*)?$/);
+  if(m){const d=new Date(+m[1],+m[2]-1,+m[3],12);return isNaN(d.getTime())?null:d;}
+  m=raw.match(/^(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{4})/);
+  if(m){const d=new Date(+m[3],+m[2]-1,+m[1],12);return isNaN(d.getTime())?null:d;}
+  const parsed=new Date(raw);return isNaN(parsed.getTime())?null:parsed;
+}
+function dateObj(v){if(!v)return new Date();return parseDateFlexible(v.createdAt)||parseDateFlexible(v.jour)||parseDateFlexible(v.date)||new Date();}
+function numeroFacture(v){return String(v.numeroFacture||String(v.id||'').replace(/\D/g,'').slice(-4)).padStart(4,'0');}
+function entreesCaisse(){
+  const r=[];
+  ventes.forEach(v=>{
+    const total=Math.max(0,Number(v.total)||Number(v.montant)||0);
+    const paye=Math.max(0,Math.min(total,Number(v.paye??v.montant??total)||0));
+    const reste=Math.max(0,Number(v.reste??(total-paye))||0);
+    const type=String(v.moyenPaiement||v.moyen||v.typePaiement||'').toLowerCase();
+    const estNiongo=type.includes('niongo')||(paye===0&&reste>0);
+    const paiements=Array.isArray(v.paiements)?v.paiements:[];
+    if(paiements.length){
+      paiements.forEach(p=>{
+        const montant=Number(p.montant)||0,moyen=String(p.moyen||p.mode||'').toLowerCase();
+        const ancienSansMoyen=!moyen&&reste===0;
+        if(montant>0&&(moyen==='cash'||ancienSansMoyen))r.push({date:p.date||p.createdAt||v.date,jour:p.jour||v.jour,montant,motif:(estNiongo?'Paiement NIONGO - ':'Vente cash - ')+(v.client||'Client'),facture:v.numeroFacture||''});
+      });
+      return;
+    }
+    // Anciennes ventes : les montants encaissés étaient enregistrés dans paye/montant/total.
+    if(estNiongo&&reste>0)return;
+    const montant=paye>0?paye:(Number(v.montant)>0?Number(v.montant):(reste===0?total:0));
+    if(montant>0)r.push({date:v.date||v.createdAt,jour:v.jour,montant,motif:(estNiongo?'NIONGO payé - ':'Ancienne vente - ')+(v.client||'Client'),facture:v.numeroFacture||''});
+  });
+  return r;
+}
+function afficherCaisse(){
+  const ins=entreesCaisse(),outs=sortiesCaisse(),sum=a=>a.reduce((n,x)=>n+(Number(x.montant)||0),0);
+  document.getElementById('caisseEntrees').textContent=money(sum(ins));
+  document.getElementById('caisseSorties').textContent=money(sum(outs));
+  document.getElementById('caisseSolde').textContent=money(sum(ins)-sum(outs));
+  const now=new Date(),day=new Date(now.getFullYear(),now.getMonth(),now.getDate()),week=new Date(day);
+  week.setDate(day.getDate()-((day.getDay()+6)%7));
+  const month=new Date(now.getFullYear(),now.getMonth(),1),end=new Date(day.getTime()+86400000);
+  const ranges=[['Aujourd’hui (LELO)',day,end],['Cette semaine',week,end],['Ce mois',month,end],['Depuis le début',null,null]];
+  const inRange=(x,a,b)=>{if(!a&&!b)return true;const d=parseDateFlexible(x.jour)||parseDateFlexible(x.date);return !!d&&(!a||d>=a)&&(!b||d<b);};
+  document.getElementById('caissePeriodes').innerHTML=ranges.map(([n,a,b])=>{const i=ins.filter(x=>inRange(x,a,b)),o=outs.filter(x=>inRange(x,a,b));return '<div class="art"><b>'+n+'</b><br>Entrées : '+money(sum(i))+' | Sorties : '+money(sum(o))+'<br><b>Solde : '+money(sum(i)-sum(o))+'</b></div>';}).join('');
+  document.getElementById('listeEntrees').innerHTML=ins.slice().reverse().map(x=>'<div class="art">'+esc(x.date)+'<br>'+esc(x.motif)+'<br><b class="green">+'+money(x.montant)+'</b></div>').join('')||'<div class="empty">Aucune entrée cash.</div>';
+  document.getElementById('listeSorties').innerHTML=outs.slice().reverse().map(x=>'<div class="art">'+esc(x.date)+'<br>'+esc(x.motif)+'<br><b class="red">-'+money(x.montant)+'</b></div>').join('')||'<div class="empty">Aucune sortie.</div>';
+}
+async function ajouterSortie(){const m=Number(prompt('Montant de la sortie (Fc) :'));if(!Number.isFinite(m)||m<=0){alert('Montant incorrect.');return;}const motif=prompt('Motif obligatoire :');if(motif===null||!motif.trim()){alert('Le motif est obligatoire.');return;}if(!await demanderPin())return;const a=sortiesCaisse();a.push({id:'S'+Date.now(),montant:m,motif:motif.trim(),date:new Date().toLocaleString('fr-FR'),jour:todayKey()});sauverSorties(a);afficherCaisse();}
+function imprimerPage(){window.print();}
+function imprimerDerniereFacture(){if(!derniereFacture){alert('Aucune facture à imprimer dans cette session.');return;}const v=derniereFacture,shop=localStorage.getItem(SHOP_KEY)||'JN BOUTIQUE';const ticket=copy=>'<div class="ticket">'+(copy?'<b>COPIE BOUTIQUE - À GARDER</b><hr>':'')+'<h2>'+esc(shop)+'</h2>'+esc(v.date)+'<br><b>N°'+numeroFacture(v)+'</b><hr>'+v.articles.map(a=>'<div>'+esc(a.nom)+' x'+a.quantite+'<br>'+money(a.prix)+' × '+a.quantite+' = '+money(a.prix*a.quantite)+'</div>').join('<hr>')+'<hr><b>TOTAL : '+money(v.total)+'</b><br>Payé : '+money(v.paye)+'<br>Reste : '+money(v.reste)+(v.reste>0?'<p style="color:red">NIONGO - Reste à payer : '+money(v.reste)+'<br>Client : '+esc(v.client)+'<br>Numéro : '+esc(v.numeroClient||'Non fourni')+'</p><p>Signature : ____________</p>':'')+'<p>Merci !</p></div>';const w=window.open('','_blank');if(!w){alert('Autorise les fenêtres pop-up pour imprimer.');return;}w.document.write('<html><head><meta charset="utf-8"><style>@page{size:58mm auto;margin:2mm}body{font:11px Arial;width:54mm;margin:auto}.ticket{text-align:center;page-break-after:always}.ticket div{text-align:left;margin:4px 0}h2{font-size:15px}hr{border:0;border-top:1px dashed}</style></head><body>'+ticket(false)+ticket(true)+'</body></html>');w.document.close();w.focus();w.print();}
+function detailVenteHtml(v){return '<div class="sale"><b>'+esc(v.date)+'</b><br>'+convertirAncienneVente(v).map(a=>esc(a.nom)+' x'+a.quantite+' = '+money(a.prix*a.quantite)).join(', ')+'<br>Total : '+money(v.total)+' - '+(v.reste>0?'NIONGO':'Payé')+' - Client : '+esc(v.client)+' - Facture N°'+numeroFacture(v)+'<div class="actions"><button class="btn-light" onclick="modifierVente('+JSON.stringify(v.id)+')">Modifier</button><button class="btn-red" onclick="supprimerVente('+JSON.stringify(v.id)+')">Supprimer</button></div></div>';}
+function majHisto(){const zone=document.getElementById('listeHisto');if(!zone)return;const q=(document.getElementById('rechercheHisto')?.value||'').toLocaleLowerCase('fr').trim();let arr=ventes.slice();if(q)arr=arr.filter(v=>[v.client,v.produit,v.numeroFacture,v.date,dateObj(v).toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'}),...convertirAncienneVente(v).map(a=>a.nom)].join(' ').toLocaleLowerCase('fr').includes(q));if(q){zone.innerHTML=arr.map(detailVenteHtml).join('')||'<div class="empty">Aucun résultat.</div>';return;}const months=new Map();arr.forEach(v=>{const d=dateObj(v),m=d.toLocaleDateString('fr-FR',{month:'long',year:'numeric'}),w='Semaine '+(Math.floor((d.getDate()-1)/7)+1),day=d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric'});if(!months.has(m))months.set(m,new Map());if(!months.get(m).has(w))months.get(m).set(w,new Map());if(!months.get(m).get(w).has(day))months.get(m).get(w).set(day,[]);months.get(m).get(w).get(day).push(v);});let html='';for(const [m,ws] of months){const mv=[...ws.values()].flatMap(x=>[...x.values()].flat());html+='<details class="art"><summary><b>'+m+' : '+money(mv.reduce((s,v)=>s+v.total,0))+'</b></summary>';for(const [w,ds] of ws){const wv=[...ds.values()].flat();html+='<details class="art"><summary>'+w+' : '+money(wv.reduce((s,v)=>s+v.total,0))+'</summary>';for(const [d,vs] of ds)html+='<details class="art"><summary>'+d+' : '+money(vs.reduce((s,v)=>s+v.total,0))+'</summary>'+vs.map(detailVenteHtml).join('')+'</details>';html+='</details>';}html+='</details>';}zone.innerHTML=html||'<div class="empty">Aucune vente enregistrée.</div>';}
+async function enregistrerVente(){const client=document.getElementById('client').value.trim(),total=totalDuPanier(),paye=Number(document.getElementById('paye').value)||0,moyen=document.getElementById('moyenPaiement').value,transaction=document.getElementById('transactionMobile').value.trim();if(!client||!panier.length||total<=0){alert('Entre le client et ajoute au moins un article.');return;}if(paye<0||paye>total||(moyen==='niongo'&&paye!==0)){alert('Vérifie le montant payé. Pour NIONGO, saisis 0.');return;}if(moyen==='mobile'&&paye>0&&!transaction){alert('Numéro de transaction obligatoire pour Mobile Money.');return;}if(editId&&!await demanderPin())return;const articles=panier.map(x=>({...x})),resume=articles.map(x=>x.nom+(x.quantite>1?' x'+x.quantite:'')).join(', '),now=new Date(),date=now.toLocaleString('fr-FR');let v;if(editId){v=ventes.find(x=>x.id===editId);if(!v)return;if(paye<v.paye){alert('Les paiements déjà enregistrés ne peuvent pas être effacés ici. Enregistre un remboursement comme sortie de caisse avec motif.');return;}const delta=paye-v.paye;v.client=client;v.numeroClient=document.getElementById('numeroClient').value.trim();v.articles=articles;v.produit=resume;v.total=total;v.paye=paye;v.reste=total-paye;v.paiements=Array.isArray(v.paiements)?v.paiements:[];if(delta>0)v.paiements.push({montant:delta,date,jour:todayKey(),moyen,transaction,note:'Complément lors de modification'});}else{const num=String(Math.max(0,...ventes.map(x=>Number(x.numeroFacture)||0))+1).padStart(4,'0');v={id:'V'+Date.now(),numeroFacture:num,client,numeroClient:document.getElementById('numeroClient').value.trim(),articles,produit:resume,total,paye,reste:total-paye,date,createdAt:now.toISOString(),jour:todayKey(),moyenPaiement:moyen,transaction,paiements:paye?[{montant:paye,date,jour:todayKey(),moyen,transaction}]:[]};ventes.unshift(v);}derniereFacture={...v,articles};sauvegarder();maj();resetForm();document.getElementById('zoneFacture').innerHTML='<div class="notice">Facture N°'+numeroFacture(derniereFacture)+' prête. Appuie sur Imprimer facture.</div>';show('vente');alert('Vente enregistrée ! Malamu ✅');}
+async function ajouterPaiement(id){const v=ventes.find(x=>x.id===id);if(!v||v.reste<=0||!await demanderPin())return;const n=prompt('Montant payé :',String(v.reste));if(n===null)return;const m=Number(n);if(m<=0||m>v.reste){alert('Montant incorrect.');return;}const moyen=(prompt('Moyen de paiement : CASH ou MOBILE','CASH')||'CASH').toLowerCase();let transaction='';if(moyen==='mobile'){transaction=prompt('Numéro de transaction :')||'';if(!transaction)return;}v.paye+=m;v.reste=v.total-v.paye;v.paiements=v.paiements||[];v.paiements.push({montant:m,date:new Date().toLocaleString('fr-FR'),jour:todayKey(),moyen:moyen==='cash'?'cash':'mobile',transaction,note:'Paiement dette'});sauvegarder();maj();alert('Paiement enregistré.');}
+async function modifierVente(id){const v=ventes.find(x=>x.id===id);if(!v||!await demanderPin())return;editId=id;document.getElementById('client').value=v.client;document.getElementById('numeroClient').value=v.numeroClient||'';panier=convertirAncienneVente(v).map(a=>({nom:a.nom,prix:Number(a.prix)||0,quantite:Number(a.quantite)||1}));document.getElementById('paye').value=v.paye;document.getElementById('titreFormVente').textContent='✏️ MODIFIER VENTE';afficherPanier();show('vente');}
+async function supprimerVente(id){const v=ventes.find(x=>x.id===id);if(!v||!await demanderPin())return;if(!confirm('Supprimer la vente de '+v.client+' ?'))return;ventes=ventes.filter(x=>x.id!==id);sauvegarder();maj();}
+async function supprimerArticle(id){if(!await demanderPin())return;if(!confirm('Effacer cet article ?'))return;catalogue=catalogue.filter(x=>x.id!==id);sauvegarderCatalogue();}
+function inlineJsArg(value){return JSON.stringify(value).replace(/&/g,'&amp;').replace(/\"/g,'&quot;');}
+function maj(){
+  const auj=todayKey(),vJour=ventes.filter(v=>dateKeyFrom(v.jour||v.date)===auj);
+  const tot=vJour.reduce((s,v)=>s+(Number(v.total)||0),0);
+  const enc=entreesCaisse().filter(x=>dateKeyFrom(x.jour||x.date)===auj).reduce((s,x)=>s+(Number(x.montant)||0),0);
+  const dettes=ventes.filter(v=>(Number(v.reste)||0)>0);
+  document.getElementById('totalJour').textContent=money(tot);
+  document.getElementById('encaisseJour').textContent=money(enc);
+  document.getElementById('totalNiongo').textContent=money(ventes.reduce((s,v)=>s+(Number(v.reste)||0),0));
+  document.getElementById('listeNiongoAccueil').innerHTML=dettes.slice(0,3).map(v=>'<div class="dette">'+esc(v.client)+' - '+esc(v.produit)+'<br>Reste : '+money(v.reste)+'</div>').join('')||'<div class="empty">Aucune dette.</div>';
+  document.getElementById('listeNiongo').innerHTML=dettes.map(v=>'<div class="dette"><b>'+esc(v.client)+'</b> - '+esc(v.produit)+'<br>'+esc(v.date)+'<br>Total : '+money(v.total)+' | Payé : '+money(v.paye)+' | Reste : '+money(v.reste)+'<div class="actions"><button class="btn-green" onclick="window.ajouterPaiement('+inlineJsArg(v.id)+')">+ Paiement</button><button class="btn-dark" onclick="window.voirPaiements('+inlineJsArg(v.id)+')">Paiements</button><button class="btn-red" onclick="window.supprimerVente('+inlineJsArg(v.id)+')">Supprimer</button></div></div>').join('')||'<div class="empty">Aucune dette.</div>';
+  majHisto();afficherCaisse();actualiserEtatPin();
+}
+
+async function modifierArticle(id){
+  const a=catalogue.find(x=>x.id===id);if(!a||!await demanderPin())return;
+  editArticleId=id;document.getElementById('nomArticle').value=a.nom;document.getElementById('prixArticle').value=a.prix;
+  document.querySelector('#page-catalogue .btn-green').textContent='ENREGISTRER MODIFICATION';
+  show('catalogue');document.getElementById('nomArticle').focus();
+}
+function majCatalogue(){const q=(document.getElementById('rechercheCatalogue')?.value||'').toLowerCase(),list=document.getElementById('listeCatalogue'),sel=document.getElementById('produitSelect');if(document.getElementById('nbCatalogue'))document.getElementById('nbCatalogue').textContent=catalogue.length;if(list)list.innerHTML=catalogue.filter(a=>a.nom.toLowerCase().includes(q)).map(a=>'<div class="art"><b>'+esc(a.nom)+'</b><br>'+money(a.prix)+'<div class="actions"><button class="btn-light" onclick="window.modifierArticle('+inlineJsArg(a.id)+')">Modifier</button><button class="btn-red" onclick="window.supprimerArticle('+inlineJsArg(a.id)+')">Supprimer</button></div></div>').join('')||'<div class="empty">Catalogue vide. Ajoute un article.</div>';if(sel){const old=sel.value;sel.innerHTML='<option value="">-- Choisir article --</option>'+catalogue.map(a=>'<option value="'+esc(a.id)+'">'+esc(a.nom)+' - '+money(a.prix)+'</option>').join('');if(catalogue.some(a=>a.id===old))sel.value=old;}}
+
+window.ajouterPaiement=ajouterPaiement;window.voirPaiements=voirPaiements;window.supprimerVente=supprimerVente;window.modifierArticle=modifierArticle;window.supprimerArticle=supprimerArticle;
+
+const showOriginal=show;show=function(page){showOriginal(page);if(page==='caisse')afficherCaisse();if(page==='histo')majHisto();if(page==='param')actualiserEtatPin();};
+
+initialiserConnexion().catch(e=>{console.error(e);showAuthGate('Erreur de démarrage : '+(e.message||e));});
+</script>
+<script>
+// Enregistrement PWA : ne modifie pas Supabase ni les données de l'application.
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(error => {
+      console.warn('Service worker non enregistré :', error);
+    });
+  });
+}
+</script>
+</body>
+</html>
